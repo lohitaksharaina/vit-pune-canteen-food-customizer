@@ -50,9 +50,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.FlameOrange
-import com.example.ui.theme.SuccessGreen
-import com.example.ui.theme.WarmIvory
+import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SoftBeige
+import com.example.ui.theme.SunnyYellow
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -79,22 +86,23 @@ fun OnlineSyncDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = CreamBg,
+        shape = RoundedCornerShape(24.dp),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.CloudSync,
                     contentDescription = null,
-                    tint = FlameOrange,
+                    tint = InkBlack,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = "Firebase Firestore Cloud Sync",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Black
                     ),
-                    color = WarmIvory
+                    color = InkBlack
                 )
             }
         },
@@ -115,9 +123,10 @@ fun OnlineSyncDialog(
                 // Firestore Database & Account Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.5.dp, OutlineBlack),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        containerColor = MaterialTheme.colorScheme.surface
                     )
                 ) {
                     Column(
@@ -130,18 +139,19 @@ fun OnlineSyncDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                 Box(
                                     modifier = Modifier
-                                        .size(32.dp)
+                                        .size(34.dp)
                                         .clip(CircleShape)
-                                        .background(if (isCloudSyncConnected) Color(0xFF1B4D20) else Color(0xFF4A1010)),
+                                        .background(if (isCloudSyncConnected) MintBg else CoralBg)
+                                        .border(1.dp, OutlineBlack, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = if (isCloudSyncConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,
                                         contentDescription = null,
-                                        tint = if (isCloudSyncConnected) SuccessGreen else Color(0xFFFF5252),
+                                        tint = if (isCloudSyncConnected) MintGreen else NonVegRed,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -149,13 +159,13 @@ fun OnlineSyncDialog(
                                 Column {
                                     Text(
                                         text = if (isCloudSyncConnected) "Firestore Realtime: Active" else "Offline Local Cache",
-                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                        color = WarmIvory
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = InkBlack
                                     )
                                     Text(
                                         text = "Google Account: ${userEmail ?: "canteen.vit@vit.edu"}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -164,7 +174,7 @@ fun OnlineSyncDialog(
                                 onCheckedChange = { onToggleSync() },
                                 colors = SwitchDefaults.colors(
                                     checkedThumbColor = Color.White,
-                                    checkedTrackColor = FlameOrange
+                                    checkedTrackColor = MintGreen
                                 )
                             )
                         }
@@ -215,8 +225,8 @@ fun OnlineSyncDialog(
                 // Sync Channel ID / Code
                 Text(
                     text = "Kitchen & Store Channel Code",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = WarmIvory
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = InkBlack
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
@@ -229,49 +239,53 @@ fun OnlineSyncDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("sync_channel_input"),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WarmIvory,
-                            unfocusedTextColor = WarmIvory,
-                            focusedBorderColor = FlameOrange,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = InkBlack,
+                            unfocusedTextColor = InkBlack,
+                            focusedBorderColor = OutlineBlack,
+                            unfocusedBorderColor = OutlineBlack
                         ),
                         singleLine = true
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = { onSaveChannel(channelInput) },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        colors = ButtonDefaults.buttonColors(containerColor = SunnyYellow, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
-                        Text("Link", style = MaterialTheme.typography.labelMedium)
+                        Text("Link", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Divider(color = MaterialTheme.colorScheme.outline)
+                Divider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // 7-DAY DATA PURGE POLICY SECTION
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(SoftBeige)
+                        .border(1.dp, OutlineBlack, RoundedCornerShape(14.dp))
                         .padding(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.AutoDelete,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = InkBlack,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "7-Day Auto-Retention Policy",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = WarmIvory
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = InkBlack
                         )
                     }
                     Text(
@@ -282,22 +296,24 @@ fun OnlineSyncDialog(
                     )
                     Text(
                         text = "Last retention pass: $formattedLastPrune (Purged: $prunedCount)",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        color = MaterialTheme.colorScheme.secondary
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                        color = InkBlack
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedButton(
                         onClick = onTriggerPurgeNow,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp)
+                        border = BorderStroke(1.dp, OutlineBlack),
+                        shape = CircleShape
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteSweep,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(16.dp),
+                            tint = InkBlack
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Run 7-Day Purge Audit in Firestore", style = MaterialTheme.typography.labelSmall)
+                        Text("Run 7-Day Purge Audit in Firestore", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -312,10 +328,11 @@ fun OnlineSyncDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                shape = CircleShape,
+                border = BorderStroke(1.5.dp, OutlineBlack),
+                colors = ButtonDefaults.buttonColors(containerColor = SunnyYellow, contentColor = MaterialTheme.colorScheme.onPrimary)
             ) {
-                Text("Close", color = Color.White)
+                Text("Close", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     )

@@ -62,10 +62,18 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.example.data.model.UserRole
-import com.example.ui.theme.FlameOrange
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
 import com.example.ui.theme.NonVegRed
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SoftBeige
+import com.example.ui.theme.SunnyYellow
+import com.example.ui.theme.WarmHighlightBg
 
 @Composable
 fun LoginScreen(
@@ -97,24 +105,17 @@ fun LoginScreen(
             // Canteen Branding Emblem
             Box(
                 modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                FlameOrange,
-                                Color(0xFFD84315)
-                            )
-                        )
-                    )
-                    .border(2.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(22.dp)),
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(SunnyYellow)
+                    .border(2.dp, OutlineBlack, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.SoupKitchen,
                     contentDescription = "VIT Canteen Emblem",
-                    tint = Color.White,
-                    modifier = Modifier.size(46.dp)
+                    tint = InkBlack,
+                    modifier = Modifier.size(44.dp)
                 )
             }
 
@@ -124,15 +125,15 @@ fun LoginScreen(
                 text = "VIT PUNE CANTEEN",
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Black,
-                    letterSpacing = 1.2.sp
+                    letterSpacing = 0.8.sp
                 ),
-                color = WarmIvory
+                color = InkBlack
             )
 
             Text(
                 text = "Vishwakarma Institute of Technology • Pune",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
@@ -141,38 +142,41 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
             // Demo Accounts Quick Selection Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = BorderStroke(1.5.dp, OutlineBlack),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp)
+                        .padding(16.dp)
                 ) {
                     Text(
                         text = "DEMO ACCOUNTS (TAP TO FILL)",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 0.8.sp
                         ),
-                        color = MaterialTheme.colorScheme.secondary
+                        color = InkBlack
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     // 1. Student Demo Account
                     DemoAccountItem(
                         title = "Student Mode",
                         subtitle = "username: student",
                         badge = "Student",
-                        badgeColor = Color(0xFF1565C0),
+                        badgeColor = SunnyYellow,
+                        badgeTextColor = InkBlack,
+                        cardTint = WarmHighlightBg,
                         icon = Icons.Default.School,
                         onClick = {
                             username = "student"
@@ -190,7 +194,9 @@ fun LoginScreen(
                         title = "Chef / Cook Mode",
                         subtitle = "username: cook",
                         badge = "Cook",
-                        badgeColor = Color(0xFFE65100),
+                        badgeColor = MintGreen,
+                        badgeTextColor = Color.White,
+                        cardTint = MintBg,
                         icon = Icons.Default.SoupKitchen,
                         onClick = {
                             username = "cook"
@@ -208,7 +214,9 @@ fun LoginScreen(
                         title = "Admin Mode",
                         subtitle = "username: admin",
                         badge = "Admin",
-                        badgeColor = Color(0xFF6A1B9A),
+                        badgeColor = CoralOrange,
+                        badgeTextColor = Color.White,
+                        cardTint = CoralBg,
                         icon = Icons.Default.AdminPanelSettings,
                         onClick = {
                             username = "admin"
@@ -221,16 +229,17 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             // Login Form Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                border = BorderStroke(1.5.dp, OutlineBlack),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -240,9 +249,9 @@ fun LoginScreen(
                     Text(
                         text = "Sign In with Credentials",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         ),
-                        color = WarmIvory
+                        color = InkBlack
                     )
                     Spacer(modifier = Modifier.height(14.dp))
 
@@ -283,12 +292,14 @@ fun LoginScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("login_username_input"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = FlameOrange,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            focusedTextColor = WarmIvory,
-                            unfocusedTextColor = WarmIvory
+                            focusedContainerColor = SoftBeige.copy(alpha = 0.45f),
+                            unfocusedContainerColor = SoftBeige.copy(alpha = 0.25f),
+                            focusedBorderColor = OutlineBlack,
+                            unfocusedBorderColor = OutlineBlack,
+                            focusedTextColor = InkBlack,
+                            unfocusedTextColor = InkBlack
                         )
                     )
 
@@ -336,12 +347,14 @@ fun LoginScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("login_password_input"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = FlameOrange,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            focusedTextColor = WarmIvory,
-                            unfocusedTextColor = WarmIvory
+                            focusedContainerColor = SoftBeige.copy(alpha = 0.45f),
+                            unfocusedContainerColor = SoftBeige.copy(alpha = 0.25f),
+                            focusedBorderColor = OutlineBlack,
+                            unfocusedBorderColor = OutlineBlack,
+                            focusedTextColor = InkBlack,
+                            unfocusedTextColor = InkBlack
                         )
                     )
 
@@ -352,9 +365,10 @@ fun LoginScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF3E1212))
-                                .padding(8.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(CoralBg)
+                                .border(1.dp, NonVegRed, RoundedCornerShape(12.dp))
+                                .padding(10.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ErrorOutline,
@@ -365,8 +379,8 @@ fun LoginScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = errorMessage ?: "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFFF8A80)
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = NonVegRed
                             )
                         }
                     }
@@ -384,19 +398,21 @@ fun LoginScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(52.dp)
                             .testTag("login_submit_button"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = FlameOrange
+                            containerColor = SunnyYellow,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         Text(
                             text = "Sign In to VIT Canteen",
                             style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.ExtraBold
                             ),
-                            color = Color.White
+                            color = InkBlack
                         )
                     }
                 }
@@ -430,6 +446,8 @@ private fun DemoAccountItem(
     subtitle: String,
     badge: String,
     badgeColor: Color,
+    badgeTextColor: Color,
+    cardTint: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
     testTag: String
@@ -437,11 +455,11 @@ private fun DemoAccountItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(cardTint)
+            .border(1.5.dp, OutlineBlack, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -452,15 +470,16 @@ private fun DemoAccountItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(badgeColor.copy(alpha = 0.2f)),
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.5.dp, OutlineBlack, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = badgeColor,
+                    tint = InkBlack,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -468,8 +487,8 @@ private fun DemoAccountItem(
             Column {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = WarmIvory
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = InkBlack
                 )
                 Text(
                     text = subtitle,
@@ -484,17 +503,18 @@ private fun DemoAccountItem(
 
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
+                .clip(CircleShape)
                 .background(badgeColor)
-                .padding(horizontal = 8.dp, vertical = 3.dp)
+                .border(1.5.dp, OutlineBlack, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {
             Text(
                 text = badge,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     fontSize = 10.sp
                 ),
-                color = Color.White
+                color = badgeTextColor
             )
         }
     }

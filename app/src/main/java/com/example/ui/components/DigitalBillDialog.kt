@@ -46,9 +46,20 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.RestaurantOrder
-import com.example.ui.theme.FlameOrange
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SoftBeige
 import com.example.ui.theme.SuccessGreen
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.SunnyYellow
+import com.example.ui.theme.WarmHighlightBg
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -83,11 +94,11 @@ fun DigitalBillDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(0.92f)
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(24.dp))
+                    .border(2.dp, OutlineBlack, RoundedCornerShape(24.dp))
                     .testTag("digital_bill_modal"),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
+                color = CreamBg,
+                tonalElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -103,16 +114,17 @@ fun DigitalBillDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(FlameOrange),
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(SunnyYellow)
+                                    .border(1.5.dp, OutlineBlack, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ReceiptLong,
                                     contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -120,16 +132,16 @@ fun DigitalBillDialog(
                                 text = "STORE COUNTER BILL",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp
+                                    letterSpacing = 0.8.sp
                                 ),
-                                color = WarmIvory
+                                color = InkBlack
                             )
                         }
                         IconButton(onClick = onDismiss) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Close",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
@@ -149,9 +161,10 @@ fun DigitalBillDialog(
                         // Restaurant Details & Token Box
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.5.dp, OutlineBlack),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                                containerColor = MaterialTheme.colorScheme.surface
                             )
                         ) {
                             Column(
@@ -164,9 +177,9 @@ fun DigitalBillDialog(
                                     text = "VIT PUNE CANTEEN",
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontWeight = FontWeight.Black,
-                                        letterSpacing = 1.2.sp
+                                        letterSpacing = 1.sp
                                     ),
-                                    color = FlameOrange
+                                    color = InkBlack
                                 )
                                 Text(
                                     text = "Vishwakarma Institute of Technology • Bibwewadi, Pune",
@@ -180,19 +193,19 @@ fun DigitalBillDialog(
                                 // Big Token Badge
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(Color(0xFF141211))
-                                        .border(1.dp, FlameOrange.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(WarmHighlightBg)
+                                        .border(1.5.dp, OutlineBlack, RoundedCornerShape(14.dp))
+                                        .padding(horizontal = 18.dp, vertical = 8.dp)
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
                                             text = "ORDER TOKEN NUMBER",
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.ExtraBold
                                             ),
-                                            color = MaterialTheme.colorScheme.secondary
+                                            color = InkBlack.copy(alpha = 0.7f)
                                         )
                                         Text(
                                             text = "#ORD-${order.orderNumber}",
@@ -200,7 +213,7 @@ fun DigitalBillDialog(
                                                 fontWeight = FontWeight.Black,
                                                 fontFamily = FontFamily.Monospace
                                             ),
-                                            color = WarmIvory
+                                            color = InkBlack
                                         )
                                         Text(
                                             text = order.orderId,
@@ -221,14 +234,14 @@ fun DigitalBillDialog(
                                 ) {
                                     Text(
                                         text = "Guest: ${order.customerName}",
-                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                        color = WarmIvory
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                        color = InkBlack
                                     )
                                     Text(
                                         text = order.tableNumber,
                                         style = MaterialTheme.typography.bodySmall.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.secondary
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = InkBlack
                                         )
                                     )
                                 }
@@ -244,8 +257,8 @@ fun DigitalBillDialog(
                                     Text(
                                         text = if (order.isPaidAtCounter) "PAID" else "UNPAID AT COUNTER",
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (order.isPaidAtCounter) SuccessGreen else FlameOrange
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (order.isPaidAtCounter) MintGreen else CoralOrange
                                         )
                                     )
                                 }
@@ -258,10 +271,10 @@ fun DigitalBillDialog(
                         Text(
                             text = "ITEMIZED ORDER & CUSTOMISATIONS",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = 0.5.sp
                             ),
-                            color = MaterialTheme.colorScheme.secondary
+                            color = InkBlack
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -269,8 +282,9 @@ fun DigitalBillDialog(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.5.dp, OutlineBlack, RoundedCornerShape(16.dp))
                                 .padding(12.dp)
                         ) {
                             order.items.forEachIndexed { index, item ->
@@ -286,8 +300,8 @@ fun DigitalBillDialog(
                                         Text(
                                             text = "${item.quantity}x",
                                             style = MaterialTheme.typography.bodyMedium.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = FlameOrange
+                                                fontWeight = FontWeight.Black,
+                                                color = CoralOrange
                                             )
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
@@ -295,9 +309,9 @@ fun DigitalBillDialog(
                                             Text(
                                                 text = item.name,
                                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                                    fontWeight = FontWeight.SemiBold
+                                                    fontWeight = FontWeight.ExtraBold
                                                 ),
-                                                color = WarmIvory
+                                                color = InkBlack
                                             )
 
                                             // Customisation: Excluded items badge
@@ -305,10 +319,10 @@ fun DigitalBillDialog(
                                                 Text(
                                                     text = "🚫 Excluded: ${item.dislikedIngredients.joinToString(", ")}",
                                                     style = MaterialTheme.typography.labelSmall.copy(
-                                                        fontWeight = FontWeight.Medium,
+                                                        fontWeight = FontWeight.Bold,
                                                         fontSize = 11.sp
                                                     ),
-                                                    color = Color(0xFFFF8A80),
+                                                    color = NonVegRed,
                                                     modifier = Modifier.padding(top = 2.dp)
                                                 )
                                             }
@@ -319,9 +333,9 @@ fun DigitalBillDialog(
                                                     text = "📝 Chef Note: \"${item.chefNote}\"",
                                                     style = MaterialTheme.typography.labelSmall.copy(
                                                         fontSize = 11.sp,
-                                                        fontWeight = FontWeight.Normal
+                                                        fontWeight = FontWeight.Medium
                                                     ),
-                                                    color = MaterialTheme.colorScheme.secondary,
+                                                    color = InkBlack.copy(alpha = 0.8f),
                                                     modifier = Modifier.padding(top = 2.dp)
                                                 )
                                             }
@@ -337,22 +351,22 @@ fun DigitalBillDialog(
                                     Text(
                                         text = "₹${item.totalPrice.toInt()}",
                                         style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.ExtraBold
                                         ),
-                                        color = WarmIvory
+                                        color = InkBlack
                                     )
                                 }
 
                                 if (index < order.items.size - 1) {
                                     HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                                        color = MaterialTheme.colorScheme.outlineVariant,
                                         modifier = Modifier.padding(vertical = 8.dp)
                                     )
                                 }
                             }
 
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline,
+                                color = OutlineBlack.copy(alpha = 0.3f),
                                 modifier = Modifier.padding(vertical = 10.dp)
                             )
 
@@ -368,8 +382,8 @@ fun DigitalBillDialog(
                                 )
                                 Text(
                                     text = "₹${order.subtotal.toInt()}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = WarmIvory
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = InkBlack
                                 )
                             }
                             Row(
@@ -385,8 +399,8 @@ fun DigitalBillDialog(
                                 )
                                 Text(
                                     text = "₹${String.format(Locale.getDefault(), "%.2f", order.gst)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = WarmIvory
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = InkBlack
                                 )
                             }
 
@@ -402,13 +416,13 @@ fun DigitalBillDialog(
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Black
                                     ),
-                                    color = WarmIvory
+                                    color = InkBlack
                                 )
                                 Text(
                                     text = "₹${String.format(Locale.getDefault(), "%.2f", order.totalAmount)}",
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontWeight = FontWeight.Black,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        color = MintGreen
                                     )
                                 )
                             }
@@ -420,12 +434,12 @@ fun DigitalBillDialog(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (order.isPaidAtCounter) Color(0xFF143318) else Color(0xFF3B1E08))
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (order.isPaidAtCounter) MintBg else WarmHighlightBg)
                                 .border(
-                                    1.dp,
-                                    if (order.isPaidAtCounter) SuccessGreen else FlameOrange,
-                                    RoundedCornerShape(12.dp)
+                                    1.5.dp,
+                                    if (order.isPaidAtCounter) MintGreen else OutlineBlack,
+                                    RoundedCornerShape(16.dp)
                                 )
                                 .padding(14.dp)
                         ) {
@@ -433,7 +447,7 @@ fun DigitalBillDialog(
                                 Icon(
                                     imageVector = if (order.isPaidAtCounter) Icons.Default.CheckCircle else Icons.Default.Storefront,
                                     contentDescription = null,
-                                    tint = if (order.isPaidAtCounter) SuccessGreen else FlameOrange,
+                                    tint = if (order.isPaidAtCounter) MintGreen else InkBlack,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
@@ -441,9 +455,9 @@ fun DigitalBillDialog(
                                     Text(
                                         text = if (order.isPaidAtCounter) "Transaction Settled at Canteen Counter" else "PAY AT CANTEEN COUNTER",
                                         style = MaterialTheme.typography.titleSmall.copy(
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.ExtraBold
                                         ),
-                                        color = if (order.isPaidAtCounter) SuccessGreen else FlameOrange
+                                        color = if (order.isPaidAtCounter) MintGreen else InkBlack
                                     )
                                     Text(
                                         text = if (order.isPaidAtCounter)
@@ -451,7 +465,7 @@ fun DigitalBillDialog(
                                         else
                                             "Please show this bill and token #${order.orderNumber} at the canteen counter to pay via UPI or Cash. Kitchen prepares your order upon counter settlement.",
                                         style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
-                                        color = WarmIvory,
+                                        color = InkBlack.copy(alpha = 0.85f),
                                         modifier = Modifier.padding(top = 2.dp)
                                     )
                                 }
@@ -472,15 +486,17 @@ fun DigitalBillDialog(
                                 .weight(1f)
                                 .height(48.dp)
                                 .testTag("dismiss_bill_button"),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
+                            border = BorderStroke(1.5.dp, OutlineBlack),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
                             Text(
                                 text = if (onTrackOrder != null) "Back to Menu" else "Close Bill",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = WarmIvory
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = InkBlack
                             )
                         }
 
@@ -491,15 +507,17 @@ fun DigitalBillDialog(
                                     .weight(1f)
                                     .height(48.dp)
                                     .testTag("track_order_button"),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = CircleShape,
+                                border = BorderStroke(1.5.dp, OutlineBlack),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = FlameOrange
+                                    containerColor = SunnyYellow,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
                                 Text(
                                     text = "Track Order",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = InkBlack
                                 )
                             }
                         }

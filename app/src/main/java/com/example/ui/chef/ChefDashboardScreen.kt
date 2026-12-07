@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SoupKitchen
@@ -71,12 +72,26 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.CustomizationPricingStatus
 import com.example.data.model.OrderStatus
 import com.example.data.model.RestaurantOrder
+import com.example.data.model.StudentFeedback
+import com.example.ui.components.ChefFeedbackDialog
 import com.example.ui.components.VegNonVegSymbol
-import com.example.ui.theme.FlameOrange
+import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CyberBg
+import com.example.ui.theme.CyberSurface
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SoftBeige
 import com.example.ui.theme.SuccessGreen
+import com.example.ui.theme.SunnyYellow
 import com.example.ui.theme.WaitlistAmber
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.WaitlistAmberBg
+import com.example.ui.theme.WarmHighlightBg
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -98,16 +113,17 @@ fun ChefDashboardScreen(
     onFillWaitlistForTesting: () -> Unit,
     onResetWaitlistOrders: () -> Unit,
     onSetCustomPrice: (RestaurantOrder) -> Unit = {},
+    feedbackList: List<StudentFeedback> = emptyList(),
+    unavailableIngredients: Set<String> = emptySet(),
     modifier: Modifier = Modifier
 ) {
-    // Dynamic timer ticker to allow live countdown and authority transition after 5 minutes
-    var currentTime by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000L)
-            currentTime = System.currentTimeMillis()
-        }
-    }
+    var isFeedbackViewerOpen by remember { mutableStateOf(false) }
+
+    ChefFeedbackDialog(
+        isOpen = isFeedbackViewerOpen,
+        feedbackList = feedbackList,
+        onDismiss = { isFeedbackViewerOpen = false }
+    )
 
     // Memoized filter for smooth scrolling and elimination of re-calculation jank
     val displayedOrders = remember(orders, statusFilter, searchQuery) {
@@ -149,8 +165,10 @@ fun ChefDashboardScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
                     .animateContentSize(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                colors = CardDefaults.cardColors(containerColor = CyberSurface)
             ) {
                 Column(
                     modifier = Modifier
@@ -163,19 +181,23 @@ fun ChefDashboardScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(40.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF381400)),
+                                    .background(NeonCyan)
+                                    .border(1.dp, NeonCyan, RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.SoupKitchen,
                                     contentDescription = null,
-                                    tint = FlameOrange,
-                                    modifier = Modifier.size(24.dp)
+                                    tint = CyberBg,
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -184,9 +206,9 @@ fun ChefDashboardScreen(
                                     text = "KITCHEN DISPLAY SYSTEM",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.5.sp
+                                        letterSpacing = 0.4.sp
                                     ),
-                                    color = WarmIvory
+                                    color = InkBlack
                                 )
                                 Text(
                                     text = "Vishwakarma Institute of Technology • Canteen KDS",
@@ -199,30 +221,30 @@ fun ChefDashboardScreen(
                         // Active Capacity Meter
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isWaitlistActive) Color(0xFF4A1010) else Color(0xFF1E2818))
-                            .border(
-                                1.dp,
-                                if (isWaitlistActive) NonVegRed else SuccessGreen,
-                                RoundedCornerShape(12.dp)
-                            )
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (isWaitlistActive) CoralBg else MintBg)
+                                .border(
+                                    1.5.dp,
+                                    if (isWaitlistActive) NonVegRed else OutlineBlack,
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
                                     text = if (isWaitlistActive) "WAITLIST ACTIVE" else "NORMAL LOAD",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.ExtraBold,
                                         fontSize = 10.sp
                                     ),
-                                    color = if (isWaitlistActive) Color(0xFFFF8A80) else SuccessGreen
+                                    color = if (isWaitlistActive) NonVegRed else MintGreen
                                 )
                                 Text(
                                     text = "$activeOrdersCount / 30 Active",
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontWeight = FontWeight.Black
                                     ),
-                                    color = WarmIvory
+                                    color = InkBlack
                                 )
                             }
                         }
@@ -240,12 +262,13 @@ fun ChefDashboardScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("test_fill_waitlist_button"),
-                            shape = RoundedCornerShape(8.dp)
+                            border = BorderStroke(1.dp, OutlineBlack),
+                            shape = CircleShape
                         ) {
                             Text(
                                 text = "Fill to 30 (Test Waitlist)",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = WaitlistAmber
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
 
@@ -254,25 +277,75 @@ fun ChefDashboardScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("test_clear_waitlist_button"),
-                            shape = RoundedCornerShape(8.dp)
+                            border = BorderStroke(1.dp, OutlineBlack),
+                            shape = CircleShape
                         ) {
                             Text(
                                 text = "Clear Test Orders",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
 
                         OutlinedButton(
                             onClick = onTriggerAutoPurge,
                             modifier = Modifier.testTag("trigger_purge_button"),
-                            shape = RoundedCornerShape(8.dp)
+                            border = BorderStroke(1.dp, OutlineBlack),
+                            shape = CircleShape
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AutoDelete,
                                 contentDescription = "7-Day Purge",
                                 modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.colorScheme.secondary
+                                tint = InkBlack
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Chef-only Student Feedback Viewer Button
+                    OutlinedButton(
+                        onClick = { isFeedbackViewerOpen = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("chef_view_feedback_button"),
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = WarmHighlightBg
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RateReview,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = InkBlack
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Student Feedback (${feedbackList.size})",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = InkBlack
+                        )
+                    }
+
+                    // Out-of-stock ingredients synced from Admin
+                    if (unavailableIngredients.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(CoralBg)
+                                .border(1.dp, NonVegRed, RoundedCornerShape(12.dp))
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .testTag("chef_unavailable_ingredients_banner")
+                        ) {
+                            Text(
+                                text = "Out-of-Stock Ingredients (Admin): ${unavailableIngredients.sorted().joinToString(", ")}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = NonVegRed
                             )
                         }
                     }
@@ -323,12 +396,14 @@ fun ChefDashboardScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("chef_search_input"),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = WarmIvory,
-                        unfocusedTextColor = WarmIvory,
-                        focusedBorderColor = FlameOrange,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        focusedContainerColor = CyberSurface,
+                        unfocusedContainerColor = CyberSurface,
+                        focusedTextColor = InkBlack,
+                        unfocusedTextColor = InkBlack,
+                        focusedBorderColor = NeonCyan,
+                        unfocusedBorderColor = OutlineBlack.copy(alpha = 0.7f)
                     )
                 )
 
@@ -343,10 +418,21 @@ fun ChefDashboardScreen(
                         FilterChip(
                             selected = statusFilter == null,
                             onClick = { onStatusFilterChange(null) },
-                            label = { Text("All (${orderCounts[null] ?: 0})") },
+                            label = { Text("All (${orderCounts[null] ?: 0})", fontWeight = FontWeight.Bold) },
+                            shape = CircleShape,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = statusFilter == null,
+                                borderColor = OutlineBlack,
+                                selectedBorderColor = OutlineBlack,
+                                borderWidth = 1.5.dp,
+                                selectedBorderWidth = 1.5.dp
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = FlameOrange,
-                                selectedLabelColor = Color.White
+                                containerColor = CyberSurface,
+                                labelColor = InkBlack,
+                                selectedContainerColor = NeonCyan,
+                                selectedLabelColor = CyberBg
                             )
                         )
                     }
@@ -357,11 +443,22 @@ fun ChefDashboardScreen(
                                 onStatusFilterChange(if (statusFilter == OrderStatus.RECEIVED) null else OrderStatus.RECEIVED)
                             },
                             label = {
-                                Text("Incoming (${orderCounts[OrderStatus.RECEIVED] ?: 0})")
+                                Text("Incoming (${orderCounts[OrderStatus.RECEIVED] ?: 0})", fontWeight = FontWeight.Bold)
                             },
+                            shape = CircleShape,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = statusFilter == OrderStatus.RECEIVED,
+                                borderColor = OutlineBlack,
+                                selectedBorderColor = OutlineBlack,
+                                borderWidth = 1.5.dp,
+                                selectedBorderWidth = 1.5.dp
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = FlameOrange,
-                                selectedLabelColor = Color.White
+                                containerColor = CyberSurface,
+                                labelColor = InkBlack,
+                                selectedContainerColor = NeonCyan,
+                                selectedLabelColor = CyberBg
                             )
                         )
                     }
@@ -372,11 +469,22 @@ fun ChefDashboardScreen(
                                 onStatusFilterChange(if (statusFilter == OrderStatus.ACCEPTED_PREPARING) null else OrderStatus.ACCEPTED_PREPARING)
                             },
                             label = {
-                                Text("Preparing (${orderCounts[OrderStatus.ACCEPTED_PREPARING] ?: 0})")
+                                Text("Preparing (${orderCounts[OrderStatus.ACCEPTED_PREPARING] ?: 0})", fontWeight = FontWeight.Bold)
                             },
+                            shape = CircleShape,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = statusFilter == OrderStatus.ACCEPTED_PREPARING,
+                                borderColor = OutlineBlack,
+                                selectedBorderColor = OutlineBlack,
+                                borderWidth = 1.5.dp,
+                                selectedBorderWidth = 1.5.dp
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = FlameOrange,
-                                selectedLabelColor = Color.White
+                                containerColor = CyberSurface,
+                                labelColor = InkBlack,
+                                selectedContainerColor = NeonCyan,
+                                selectedLabelColor = CyberBg
                             )
                         )
                     }
@@ -387,11 +495,22 @@ fun ChefDashboardScreen(
                                 onStatusFilterChange(if (statusFilter == OrderStatus.READY_FOR_COUNTER) null else OrderStatus.READY_FOR_COUNTER)
                             },
                             label = {
-                                Text("Ready (${orderCounts[OrderStatus.READY_FOR_COUNTER] ?: 0})")
+                                Text("Ready (${orderCounts[OrderStatus.READY_FOR_COUNTER] ?: 0})", fontWeight = FontWeight.Bold)
                             },
+                            shape = CircleShape,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = statusFilter == OrderStatus.READY_FOR_COUNTER,
+                                borderColor = OutlineBlack,
+                                selectedBorderColor = OutlineBlack,
+                                borderWidth = 1.5.dp,
+                                selectedBorderWidth = 1.5.dp
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = FlameOrange,
-                                selectedLabelColor = Color.White
+                                containerColor = CyberSurface,
+                                labelColor = InkBlack,
+                                selectedContainerColor = NeonCyan,
+                                selectedLabelColor = CyberBg
                             )
                         )
                     }
@@ -402,11 +521,22 @@ fun ChefDashboardScreen(
                                 onStatusFilterChange(if (statusFilter == OrderStatus.COMPLETED_SETTLED) null else OrderStatus.COMPLETED_SETTLED)
                             },
                             label = {
-                                Text("Settled (${orderCounts[OrderStatus.COMPLETED_SETTLED] ?: 0})")
+                                Text("Settled (${orderCounts[OrderStatus.COMPLETED_SETTLED] ?: 0})", fontWeight = FontWeight.Bold)
                             },
+                            shape = CircleShape,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = statusFilter == OrderStatus.COMPLETED_SETTLED,
+                                borderColor = OutlineBlack,
+                                selectedBorderColor = OutlineBlack,
+                                borderWidth = 1.5.dp,
+                                selectedBorderWidth = 1.5.dp
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = FlameOrange,
-                                selectedLabelColor = Color.White
+                                containerColor = CyberSurface,
+                                labelColor = InkBlack,
+                                selectedContainerColor = NeonCyan,
+                                selectedLabelColor = CyberBg
                             )
                         )
                     }
@@ -444,20 +574,20 @@ fun ChefDashboardScreen(
                                     onStatusFilterChange(null)
                                     onSearchChange("")
                                 },
-                                shape = RoundedCornerShape(8.dp)
+                                border = BorderStroke(1.5.dp, OutlineBlack),
+                                shape = CircleShape
                             ) {
-                                Text("Show All Orders (${orders.size})", color = FlameOrange)
+                                Text("Show All Orders (${orders.size})", color = InkBlack, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                 }
             }
         } else {
-            items(displayedOrders, key = { it.orderId }) { order ->
+            items(displayedOrders, key = { it.orderId }, contentType = { "chef_ticket" }) { order ->
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                     ChefOrderTicketCard(
                         order = order,
-                        currentTime = currentTime,
                         onAccept = {
                             try { onAcceptOrder(order.orderId) } catch (_: Exception) {}
                         },
@@ -480,7 +610,6 @@ fun ChefDashboardScreen(
 @Composable
 fun ChefOrderTicketCard(
     order: RestaurantOrder,
-    currentTime: Long = System.currentTimeMillis(),
     onAccept: () -> Unit,
     onMarkReady: () -> Unit,
     onMarkPaidAtCounter: () -> Unit,
@@ -507,9 +636,10 @@ fun ChefOrderTicketCard(
     Card(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = CyberSurface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
@@ -526,28 +656,29 @@ fun ChefOrderTicketCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(FlameOrange)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .background(NeonCyan)
+                            .border(1.dp, NeonCyan, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = "#ORD-${order.orderNumber}",
-                            style = MaterialTheme.typography.titleMedium.copy(
+                            style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 fontFamily = FontFamily.Monospace
                             ),
-                            color = Color.White
+                            color = CyberBg
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
                             text = "${order.tableNumber} • ${order.customerName}",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = WarmIvory
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = InkBlack
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -560,7 +691,7 @@ fun ChefOrderTicketCard(
                             Text(
                                 text = "Received at $timeFormatted (${elapsedMinutes}m ago)",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isUrgent) WaitlistAmber else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (isUrgent) CoralOrange else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -569,35 +700,36 @@ fun ChefOrderTicketCard(
                 // Status pill
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .background(
                             when (order.status) {
-                                OrderStatus.RECEIVED -> Color(0xFF3E2723)
-                                OrderStatus.ACCEPTED_PREPARING -> Color(0xFF4E260E)
-                                OrderStatus.READY_FOR_COUNTER -> Color(0xFF1B4D20)
-                                OrderStatus.COMPLETED_SETTLED -> Color(0xFF212121)
+                                OrderStatus.RECEIVED -> CoralBg
+                                OrderStatus.ACCEPTED_PREPARING -> WarmHighlightBg
+                                OrderStatus.READY_FOR_COUNTER -> MintBg
+                                OrderStatus.COMPLETED_SETTLED -> SoftBeige
                             }
                         )
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .border(1.dp, OutlineBlack, CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = order.status.label,
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 10.sp
                         ),
                         color = when (order.status) {
-                            OrderStatus.RECEIVED -> FlameOrange
-                            OrderStatus.ACCEPTED_PREPARING -> MaterialTheme.colorScheme.secondary
-                            OrderStatus.READY_FOR_COUNTER -> SuccessGreen
-                            OrderStatus.COMPLETED_SETTLED -> Color(0xFFB0BEC5)
+                            OrderStatus.RECEIVED -> CoralOrange
+                            OrderStatus.ACCEPTED_PREPARING -> InkBlack
+                            OrderStatus.READY_FOR_COUNTER -> MintGreen
+                            OrderStatus.COMPLETED_SETTLED -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     )
                 }
             }
 
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.outlineVariant,
                 modifier = Modifier.padding(vertical = 10.dp)
             )
 
@@ -605,23 +737,24 @@ fun ChefOrderTicketCard(
             if (order.customizationPricingStatus != CustomizationPricingStatus.NONE) {
                 val (badgeColor, badgeBg, badgeText) = when (order.customizationPricingStatus) {
                     CustomizationPricingStatus.PRICE_PROPOSED_BY_ADMIN ->
-                        Triple(Color(0xFFFFC107), Color(0xFF332500), "⏳ Price Awaiting Customer")
+                        Triple(WaitlistAmber, WarmHighlightBg, "⏳ Price Awaiting Customer")
                     CustomizationPricingStatus.ACCEPTED_BY_CUSTOMER ->
-                        Triple(SuccessGreen, Color(0xFF0D2B10), "✓ Custom Price Accepted — Prepare Customised")
+                        Triple(MintGreen, MintBg, "✓ Custom Price Accepted — Prepare Customised")
                     CustomizationPricingStatus.DECLINED_BY_CUSTOMER ->
-                        Triple(NonVegRed, Color(0xFF2B0D0D), "✗ Customer Declined — PREPARE NORMAL FOOD")
-                    else -> Triple(Color.Gray, Color(0xFF1A1A1A), "")
+                        Triple(NonVegRed, CoralBg, "✗ Customer Declined — PREPARE NORMAL FOOD")
+                    else -> Triple(InkBlack, SoftBeige, "")
                 }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(badgeBg)
+                        .border(1.dp, badgeColor, RoundedCornerShape(10.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = badgeText,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                         color = badgeColor
                     )
                 }
@@ -633,8 +766,8 @@ fun ChefOrderTicketCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(SoftBeige)
                         .padding(10.dp)
                 ) {
                     Row(
@@ -648,16 +781,16 @@ fun ChefOrderTicketCard(
                             Text(
                                 text = "${item.quantity}x ${item.name}",
                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.ExtraBold
                                 ),
-                                color = WarmIvory
+                                color = InkBlack
                             )
                         }
                         Text(
                             text = "Spice: ${item.spicePreference}",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.secondary
+                                fontWeight = FontWeight.Bold,
+                                color = CoralOrange
                             )
                         )
                     }
@@ -668,23 +801,24 @@ fun ChefOrderTicketCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFF4A1010))
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(CoralBg)
+                                .border(1.dp, NonVegRed, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.Block,
                                     contentDescription = null,
-                                    tint = Color(0xFFFF8A80),
+                                    tint = NonVegRed,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "EXCLUDE: ${item.dislikedIngredients.joinToString(", ")}",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFFF8A80)
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = NonVegRed
                                     )
                                 )
                             }
@@ -697,23 +831,24 @@ fun ChefOrderTicketCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFF332508))
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(WarmHighlightBg)
+                                .border(1.dp, OutlineBlack, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Row(verticalAlignment = Alignment.Top) {
                                 Icon(
                                     imageVector = Icons.Default.EditNote,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.secondary,
+                                    tint = InkBlack,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "Note: \"${item.chefNote}\"",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkBlack
                                     )
                                 )
                             }
@@ -735,19 +870,20 @@ fun ChefOrderTicketCard(
                 OutlinedButton(
                     onClick = onViewBill,
                     modifier = Modifier.testTag("ticket_view_bill_${order.orderId}"),
-                    shape = RoundedCornerShape(8.dp)
+                    border = BorderStroke(1.5.dp, OutlineBlack),
+                    shape = CircleShape
                 ) {
                     Icon(
                         imageVector = Icons.Default.Receipt,
                         contentDescription = "Bill",
                         modifier = Modifier.size(16.dp),
-                        tint = WarmIvory
+                        tint = InkBlack
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "Bill",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = WarmIvory
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = InkBlack
                     )
                 }
 
@@ -763,21 +899,29 @@ fun ChefOrderTicketCard(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF332508))
+                                        .clip(CircleShape)
+                                        .background(WarmHighlightBg)
+                                        .border(1.dp, WaitlistAmber, CircleShape)
                                         .padding(horizontal = 8.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = "⏳ Awaiting Student Acceptance (₹${order.proposedCustomPrice?.toInt() ?: 0})",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = Color(0xFFFFC107)
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = InkBlack
                                     )
                                 }
                             } else {
                                 // customizationPricingStatus is NONE
-                                val elapsedMs = currentTime - order.createdAt
+                                var ticketNow by remember(order.orderId) { mutableStateOf(System.currentTimeMillis()) }
                                 val fiveMinutesMs = 5 * 60 * 1000L
+                                val elapsedMs = ticketNow - order.createdAt
+                                LaunchedEffect(order.orderId, elapsedMs < fiveMinutesMs) {
+                                    while (ticketNow - order.createdAt < fiveMinutesMs) {
+                                        delay(1000L)
+                                        ticketNow = System.currentTimeMillis()
+                                    }
+                                }
                                 if (elapsedMs < fiveMinutesMs) {
                                     val remainingMs = (fiveMinutesMs - elapsedMs).coerceAtLeast(0L)
                                     val remainingM = (remainingMs / 1000L) / 60
@@ -788,17 +932,17 @@ fun ChefOrderTicketCard(
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("ticket_pricing_waiting_${order.orderId}"),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = CircleShape,
                                         colors = ButtonDefaults.buttonColors(
-                                            disabledContainerColor = Color(0xFF2C241D),
-                                            disabledContentColor = Color(0xFFB0A090)
+                                            disabledContainerColor = SoftBeige,
+                                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.AccessTime,
                                             contentDescription = null,
                                             modifier = Modifier.size(14.dp),
-                                            tint = Color(0xFFB0A090)
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Spacer(modifier = Modifier.width(5.dp))
                                         Text(
@@ -817,10 +961,11 @@ fun ChefOrderTicketCard(
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("ticket_chef_set_price_${order.orderId}"),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = BorderStroke(1.dp, NeonCyan),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = FlameOrange,
-                                            contentColor = Color.White
+                                            containerColor = NeonCyan,
+                                            contentColor = CyberBg
                                         )
                                     ) {
                                         Icon(
@@ -831,7 +976,7 @@ fun ChefOrderTicketCard(
                                         Spacer(modifier = Modifier.width(5.dp))
                                         Text(
                                             text = "🏷️ Review & Set Custom Price",
-                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
                                         )
                                     }
                                 }
@@ -842,8 +987,12 @@ fun ChefOrderTicketCard(
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("ticket_accept_btn_${order.orderId}"),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, NeonCyan),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = NeonCyan,
+                                    contentColor = CyberBg
+                                )
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
@@ -853,7 +1002,7 @@ fun ChefOrderTicketCard(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "Accept & Prepare Order",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
                                 )
                             }
                         }
@@ -864,20 +1013,24 @@ fun ChefOrderTicketCard(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("ticket_ready_btn_${order.orderId}"),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, NeonCyan),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = NeonCyan,
+                                contentColor = CyberBg
+                            )
                         ) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
-                                tint = Color.Black
+                                tint = CyberBg
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Mark Ready for Counter",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = Color.Black
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = CyberBg
                             )
                         }
                     }
@@ -887,8 +1040,9 @@ fun ChefOrderTicketCard(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("ticket_settle_btn_${order.orderId}"),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen)
+                            shape = CircleShape,
+                            border = BorderStroke(1.5.dp, OutlineBlack),
+                            colors = ButtonDefaults.buttonColors(containerColor = MintGreen)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Storefront,
@@ -899,7 +1053,7 @@ fun ChefOrderTicketCard(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Mark Paid at Counter",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
                                 color = Color.White
                             )
                         }
@@ -908,8 +1062,9 @@ fun ChefOrderTicketCard(
                         Row(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF1B4D20))
+                                .clip(CircleShape)
+                                .background(MintBg)
+                                .border(1.dp, MintGreen, CircleShape)
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
@@ -917,14 +1072,14 @@ fun ChefOrderTicketCard(
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = SuccessGreen,
+                                tint = MintGreen,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Paid & Settled (Retained 7 days)",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                color = Color(0xFFA5D6A7)
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                color = MintGreen
                             )
                         }
                     }

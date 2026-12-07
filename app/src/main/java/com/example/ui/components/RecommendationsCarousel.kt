@@ -45,8 +45,15 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.data.model.MenuItem
-import com.example.ui.theme.FlameOrange
-import com.example.ui.theme.WarmIvory
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import com.example.ui.theme.CyberBg
+import com.example.ui.theme.CyberSurface
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.NeonCyan
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SunnyYellow
+import com.example.ui.theme.WarmHighlightBg
 import java.util.Calendar
 
 @Composable
@@ -102,19 +109,16 @@ fun RecommendationsSection(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(32.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(FlameOrange.copy(alpha = 0.3f), FlameOrange.copy(alpha = 0.1f))
-                            )
-                        ),
+                        .background(NeonCyan)
+                        .border(1.dp, NeonCyan, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
-                        tint = FlameOrange,
+                        tint = CyberBg,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -122,8 +126,8 @@ fun RecommendationsSection(
                 Column {
                     Text(
                         text = timeSlotTitle,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = WarmIvory
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = InkBlack
                     )
                     Text(
                         text = timeSlotSubtitle,
@@ -135,8 +139,9 @@ fun RecommendationsSection(
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFF331A00))
+                    .clip(CircleShape)
+                    .background(WarmHighlightBg)
+                    .border(1.dp, OutlineBlack, CircleShape)
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
@@ -146,7 +151,7 @@ fun RecommendationsSection(
                         fontWeight = FontWeight.Black,
                         letterSpacing = 0.5.sp
                     ),
-                    color = FlameOrange
+                    color = InkBlack
                 )
             }
         }
@@ -177,12 +182,13 @@ fun RecommendedDishCard(
     Card(
         modifier = modifier
             .width(170.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable { onCustomiseClick(item) }
             .testTag("recommended_card_${item.id}"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Color(0x1FFFFFFF)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = CyberSurface),
+        border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             // Food Image with robust fallback
@@ -246,14 +252,15 @@ fun RecommendedDishCard(
                         .padding(6.dp)
                         .align(Alignment.BottomEnd)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xE6141211))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .background(NeonCyan)
+                        .border(1.dp, NeonCyan, RoundedCornerShape(6.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = "₹${item.price.toInt()}",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            color = FlameOrange,
+                            fontWeight = FontWeight.Black,
+                            color = CyberBg,
                             fontSize = 11.sp
                         )
                     )
@@ -268,8 +275,8 @@ fun RecommendedDishCard(
             ) {
                 Text(
                     text = item.name,
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                    color = WarmIvory,
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = InkBlack,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

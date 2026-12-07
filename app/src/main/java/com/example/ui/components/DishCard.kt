@@ -46,10 +46,21 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.data.model.MenuCategory
 import com.example.data.model.MenuItem
-import com.example.ui.theme.FlameOrange
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CyberBg
+import com.example.ui.theme.CyberSurface
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.NeonCyan
+import com.example.ui.theme.NeonMagenta
 import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SkyBg
+import com.example.ui.theme.SoftBeige
+import com.example.ui.theme.SunnyYellow
 import com.example.ui.theme.VegGreen
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.WarmHighlightBg
 
 @Composable
 fun FoodCategoryPlaceholder(
@@ -57,20 +68,20 @@ fun FoodCategoryPlaceholder(
     dishName: String,
     modifier: Modifier = Modifier
 ) {
-    val gradient = when (category) {
-        MenuCategory.PUNERI_NASHTA -> listOf(Color(0xFF5A1E08), Color(0xFF260D04))
-        MenuCategory.SANDWICH_MAGGI -> listOf(Color(0xFF52280A), Color(0xFF261204))
-        MenuCategory.MEALS_THALI -> listOf(Color(0xFF4A2A06), Color(0xFF1F1203))
-        MenuCategory.SOUTH_INDIAN -> listOf(Color(0xFF214418), Color(0xFF0F200B))
-        MenuCategory.RICE_NOODLES -> listOf(Color(0xFF521515), Color(0xFF260909))
-        MenuCategory.BEVERAGES -> listOf(Color(0xFF1D354D), Color(0xFF0D1824))
-        MenuCategory.SWEETS -> listOf(Color(0xFF4A1840), Color(0xFF240A1F))
-        else -> listOf(Color(0xFF3E2419), Color(0xFF1E1714))
+    val bgTint = when (category) {
+        MenuCategory.PUNERI_NASHTA -> WarmHighlightBg
+        MenuCategory.SANDWICH_MAGGI -> CoralBg
+        MenuCategory.MEALS_THALI -> SoftBeige
+        MenuCategory.SOUTH_INDIAN -> MintBg
+        MenuCategory.RICE_NOODLES -> CoralBg
+        MenuCategory.BEVERAGES -> SkyBg
+        MenuCategory.SWEETS -> WarmHighlightBg
+        else -> SoftBeige
     }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(gradient)),
+            .background(bgTint),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -81,18 +92,18 @@ fun FoodCategoryPlaceholder(
             Icon(
                 imageVector = Icons.Default.LocalFireDepartment,
                 contentDescription = null,
-                tint = FlameOrange.copy(alpha = 0.45f),
+                tint = InkBlack.copy(alpha = 0.45f),
                 modifier = Modifier.size(42.dp)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = category.title,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     fontSize = 11.sp,
                     letterSpacing = 0.5.sp
                 ),
-                color = WarmIvory.copy(alpha = 0.75f)
+                color = InkBlack.copy(alpha = 0.75f)
             )
         }
     }
@@ -106,12 +117,12 @@ fun DishCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = CyberSurface
         ),
-        border = BorderStroke(1.dp, Color(0x1FFFFFFF)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 7.dp)
@@ -179,17 +190,18 @@ fun DishCard(
                         modifier = Modifier
                             .padding(10.dp)
                             .align(Alignment.TopEnd)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(NonVegRed)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(CircleShape)
+                            .background(CoralBg)
+                            .border(1.5.dp, OutlineBlack, CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = "SOLD OUT",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 fontSize = 10.sp
                             ),
-                            color = Color.White
+                            color = NonVegRed
                         )
                     }
                 } else if (item.badge != null) {
@@ -198,20 +210,17 @@ fun DishCard(
                             .padding(10.dp)
                             .align(Alignment.TopEnd)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(FlameOrange, Color(0xFFD84315))
-                                )
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .background(NeonCyan)
+                            .border(1.dp, NeonCyan, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = item.badge,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 fontSize = 10.sp
                             ),
-                            color = Color.White
+                            color = CyberBg
                         )
                     }
                 }
@@ -231,24 +240,32 @@ fun DishCard(
                     Text(
                         text = item.name,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         ),
-                        color = WarmIvory,
+                        color = InkBlack,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "₹${item.price.toInt()}",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            color = FlameOrange
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(WarmHighlightBg)
+                            .border(1.dp, OutlineBlack, CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = "₹${item.price.toInt()}",
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontWeight = FontWeight.Black,
+                                color = InkBlack
+                            )
                         )
-                    )
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = item.description,
@@ -264,24 +281,25 @@ fun DishCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(SoftBeige)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = null,
-                        tint = FlameOrange,
+                        tint = InkBlack,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Customise: Exclude ${item.dislikableIngredients.take(3).joinToString(", ")} & more",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 11.sp
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium
                         ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = InkBlack.copy(alpha = 0.8f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -301,7 +319,7 @@ fun DishCard(
                             Icon(
                                 imageVector = Icons.Default.LocalFireDepartment,
                                 contentDescription = "Spicy",
-                                tint = if (item.spiciness >= 2) FlameOrange else MaterialTheme.colorScheme.secondary,
+                                tint = if (item.spiciness >= 2) CoralOrange else SunnyYellow,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -313,7 +331,7 @@ fun DishCard(
                                 2 -> "Spicy"
                                 else -> "Fiery"
                             },
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -323,9 +341,12 @@ fun DishCard(
                         onClick = { if (isAvailable) onCustomiseClick(item) },
                         enabled = isAvailable,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = FlameOrange,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                            containerColor = NeonCyan,
+                            contentColor = CyberBg,
+                            disabledContainerColor = SoftBeige,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
+                        border = BorderStroke(1.dp, if (isAvailable) NeonCyan else MaterialTheme.colorScheme.outlineVariant),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.testTag("customise_add_button_${item.id}")
                     ) {
@@ -333,14 +354,16 @@ fun DishCard(
                             Icon(
                                 imageVector = Icons.Default.Add,
                                 contentDescription = null,
+                                tint = CyberBg,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Customise & Add",
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold
-                                )
+                                    fontWeight = FontWeight.ExtraBold
+                                ),
+                                color = CyberBg
                             )
                         } else {
                             Text(
@@ -365,7 +388,7 @@ fun VegNonVegSymbol(isVeg: Boolean) {
         modifier = Modifier
             .size(18.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(Color(0xE6141211))
+            .background(CyberBg)
             .border(1.5.dp, borderColor, RoundedCornerShape(4.dp)),
         contentAlignment = Alignment.Center
     ) {

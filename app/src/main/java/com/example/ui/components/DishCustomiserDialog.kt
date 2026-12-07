@@ -57,9 +57,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.MenuItem
-import com.example.ui.theme.FlameOrange
+import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
 import com.example.ui.theme.NonVegRed
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SoftBeige
+import com.example.ui.theme.SunnyYellow
+import com.example.ui.theme.WarmHighlightBg
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -69,6 +75,7 @@ fun DishCustomiserDialog(
     onQuantityChange: (Int) -> Unit,
     excludedIngredients: Set<String>,
     onToggleIngredient: (String) -> Unit,
+    unavailableIngredients: Set<String> = emptySet(),
     chefNote: String,
     onChefNoteChange: (String) -> Unit,
     spicePreference: String,
@@ -84,7 +91,7 @@ fun DishCustomiserDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = CreamBg,
         dragHandle = {
             Box(
                 modifier = Modifier
@@ -119,14 +126,14 @@ fun DishCustomiserDialog(
                         Text(
                             text = item.name,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Black
                             ),
-                            color = WarmIvory
+                            color = InkBlack
                         )
                         Text(
                             text = "₹${item.price.toInt()} each • ${item.category.title}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -163,53 +170,56 @@ fun DishCustomiserDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.5.dp, OutlineBlack, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = "Select Quantity",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.ExtraBold
                     ),
-                    color = WarmIvory
+                    color = InkBlack
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = { if (quantity > 1) onQuantityChange(quantity - 1) },
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(34.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface)
+                            .background(SoftBeige)
+                            .border(1.dp, OutlineBlack, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
                             contentDescription = "Decrease",
-                            tint = WarmIvory,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
                     Text(
                         text = "$quantity",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Black
                         ),
-                        color = WarmIvory,
+                        color = InkBlack,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                     IconButton(
                         onClick = { onQuantityChange(quantity + 1) },
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(34.dp)
                             .clip(CircleShape)
-                            .background(FlameOrange)
+                            .background(SunnyYellow)
+                            .border(1.dp, OutlineBlack, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Increase",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -222,8 +232,9 @@ fun DishCustomiserDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.5.dp, OutlineBlack, RoundedCornerShape(18.dp))
                     .padding(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -237,9 +248,9 @@ fun DishCustomiserDialog(
                     Text(
                         text = "Ingredients You Don't Like (Exclude)",
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         ),
-                        color = WarmIvory
+                        color = InkBlack
                     )
                 }
                 Text(
@@ -256,29 +267,41 @@ fun DishCustomiserDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item.dislikableIngredients.forEach { ingredient ->
+                        val isOutOfStock = unavailableIngredients.contains(ingredient)
                         val isExcluded = excludedIngredients.contains(ingredient)
                         FilterChip(
-                            selected = isExcluded,
-                            onClick = { onToggleIngredient(ingredient) },
+                            selected = isExcluded || isOutOfStock,
+                            enabled = !isOutOfStock,
+                            onClick = { if (!isOutOfStock) onToggleIngredient(ingredient) },
                             label = {
                                 Text(
-                                    text = if (isExcluded) "🚫 No $ingredient" else ingredient,
+                                    text = when {
+                                        isOutOfStock -> "$ingredient (Out of Stock)"
+                                        isExcluded -> "🚫 No $ingredient"
+                                        else -> ingredient
+                                    },
                                     style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = if (isExcluded) FontWeight.Bold else FontWeight.Normal
+                                        fontWeight = if (isExcluded || isOutOfStock) FontWeight.ExtraBold else FontWeight.Medium
                                     )
                                 )
                             },
+                            shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                labelColor = WarmIvory,
-                                selectedContainerColor = Color(0xFF4A1010),
-                                selectedLabelColor = Color(0xFFFF8A80)
+                                containerColor = SoftBeige,
+                                labelColor = InkBlack,
+                                selectedContainerColor = CoralBg,
+                                selectedLabelColor = NonVegRed,
+                                disabledContainerColor = CoralBg.copy(alpha = 0.6f),
+                                disabledLabelColor = NonVegRed
                             ),
                             border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = isExcluded,
-                                borderColor = MaterialTheme.colorScheme.outline,
-                                selectedBorderColor = NonVegRed
+                                enabled = !isOutOfStock,
+                                selected = isExcluded || isOutOfStock,
+                                borderColor = OutlineBlack,
+                                selectedBorderColor = NonVegRed,
+                                disabledBorderColor = NonVegRed.copy(alpha = 0.6f),
+                                borderWidth = 1.dp,
+                                selectedBorderWidth = 1.5.dp
                             ),
                             modifier = Modifier.testTag("exclude_chip_$ingredient")
                         )
@@ -292,9 +315,9 @@ fun DishCustomiserDialog(
             Text(
                 text = "Spice Intensity",
                 style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.ExtraBold
                 ),
-                color = WarmIvory
+                color = InkBlack
             )
             Spacer(modifier = Modifier.height(6.dp))
             Row(
@@ -306,14 +329,14 @@ fun DishCustomiserDialog(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(
-                                if (isSelected) FlameOrange else MaterialTheme.colorScheme.surfaceVariant
+                                if (isSelected) SunnyYellow else MaterialTheme.colorScheme.surface
                             )
                             .border(
-                                1.dp,
-                                if (isSelected) FlameOrange else MaterialTheme.colorScheme.outline,
-                                RoundedCornerShape(10.dp)
+                                1.5.dp,
+                                OutlineBlack,
+                                CircleShape
                             )
                             .clickable { onSpicePreferenceChange(spice) }
                             .padding(vertical = 8.dp),
@@ -322,9 +345,9 @@ fun DishCustomiserDialog(
                         Text(
                             text = spice,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold
                             ),
-                            color = if (isSelected) Color.White else WarmIvory
+                            color = InkBlack
                         )
                     }
                 }
@@ -336,24 +359,25 @@ fun DishCustomiserDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.5.dp, OutlineBlack, RoundedCornerShape(18.dp))
                     .padding(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.EditNote,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = InkBlack,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Message for Canteen Cooks / Kitchen",
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         ),
-                        color = WarmIvory
+                        color = InkBlack
                     )
                 }
 
@@ -381,20 +405,21 @@ fun DishCustomiserDialog(
                     quickTags.forEach { tag ->
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.surface)
+                                .clip(CircleShape)
+                                .background(WarmHighlightBg)
+                                .border(1.dp, OutlineBlack, CircleShape)
                                 .clickable {
                                     if (!chefNote.contains(tag)) {
                                         val newNote = if (chefNote.isBlank()) tag else "$chefNote, $tag"
                                         onChefNoteChange(newNote)
                                     }
                                 }
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = "+ $tag",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                color = MaterialTheme.colorScheme.secondary
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
                     }
@@ -416,14 +441,14 @@ fun DishCustomiserDialog(
                         .fillMaxWidth()
                         .heightIn(min = 80.dp)
                         .testTag("chef_note_input"),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedBorderColor = FlameOrange,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedTextColor = WarmIvory,
-                        unfocusedTextColor = WarmIvory
+                        focusedContainerColor = SoftBeige.copy(alpha = 0.4f),
+                        unfocusedContainerColor = SoftBeige.copy(alpha = 0.25f),
+                        focusedBorderColor = OutlineBlack,
+                        unfocusedBorderColor = OutlineBlack,
+                        focusedTextColor = InkBlack,
+                        unfocusedTextColor = InkBlack
                     ),
                     maxLines = 3
                 )
@@ -437,11 +462,13 @@ fun DishCustomiserDialog(
                 onClick = onAddToCart,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(54.dp)
                     .testTag("confirm_add_to_cart_button"),
-                shape = RoundedCornerShape(12.dp),
+                shape = CircleShape,
+                border = BorderStroke(1.5.dp, OutlineBlack),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = FlameOrange
+                    containerColor = SunnyYellow,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Row(
@@ -452,16 +479,16 @@ fun DishCustomiserDialog(
                     Text(
                         text = "Add to Cart ($quantity items)",
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         ),
-                        color = Color.White
+                        color = InkBlack
                     )
                     Text(
                         text = "₹${totalCost.toInt()}",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.ExtraBold
+                            fontWeight = FontWeight.Black
                         ),
-                        color = Color.White
+                        color = InkBlack
                     )
                 }
             }

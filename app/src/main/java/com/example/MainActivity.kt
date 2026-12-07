@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +42,7 @@ import com.example.ui.components.CustomizationPriceCustomerDialog
 import com.example.ui.components.DigitalBillDialog
 import com.example.ui.components.DishCustomiserDialog
 import com.example.ui.components.OnlineSyncDialog
+import com.example.ui.components.StudentNamePromptDialog
 import com.example.ui.components.TopRestaurantBar
 import com.example.ui.customer.CartBottomSheet
 import com.example.ui.customer.CustomerMenuScreen
@@ -92,6 +94,10 @@ fun RestaurantApp(
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val currentMode by viewModel.currentMode.collectAsStateWithLifecycle()
     val unavailableItemIds by viewModel.unavailableItemIds.collectAsStateWithLifecycle()
+    val unavailableIngredients by viewModel.unavailableIngredients.collectAsStateWithLifecycle()
+    val feedbackList by viewModel.feedbackList.collectAsStateWithLifecycle()
+    val savedStudentName by viewModel.savedStudentName.collectAsStateWithLifecycle()
+    val showStudentNamePrompt by viewModel.showStudentNamePrompt.collectAsStateWithLifecycle()
 
     val filteredMenuItems by viewModel.filteredMenuItems.collectAsStateWithLifecycle()
     val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
@@ -165,10 +171,12 @@ fun RestaurantApp(
         }
     }
 
-    // 1. Phone Status Bar Notifications for New Orders (Role-filtered)
+    val latestMode by rememberUpdatedState(currentMode)
+
+    // 1. Phone Status Bar Notifications for New Orders (Strictly scoped to active mode)
     LaunchedEffect(Unit) {
         viewModel.notifyNewOrder.collect { order ->
-            when (currentMode) {
+            when (latestMode) {
                 AppMode.CHEF -> {
                     CanteenNotificationHelper.showNewOrderNotification(context, order, targetMode = "CHEF")
                 }
@@ -180,7 +188,7 @@ fun RestaurantApp(
                     }
                 }
                 AppMode.CUSTOMER -> {
-                    // Students only receive notifications for their own placed orders
+                    // Students only receive notifications for their own placed orders when Student mode is open
                     if (viewModel.isStudentOwnOrder(order)) {
                         val itemsSummary = order.items.joinToString(", ") { "${it.quantity}x ${it.name}" }
                         CanteenNotificationHelper.showStudentOrderStatusNotification(
@@ -195,14 +203,13 @@ fun RestaurantApp(
         }
     }
 
-    // 2. Phone Status Bar Notifications for Order Progress (Student-specific: only for own orders)
-    var previousOrderStatusMap by remember { mutableStateOf<Map<String, OrderStatus>>(emptyMap()) }
-    LaunchedEffect(orders) {
-        if (previousOrderStatusMap.isNotEmpty()) {
+    // 2. Phone Status Bar Notifications for Order Progress (Only when Student mode is open)
+    val previousOrderStatusMap = remember { mutableMapOf<String, OrderStatus>() }
+    LaunchedEffect(orders, latestMode) {
+        if (previousOrderStatusMap.isNotEmpty() && latestMode == AppMode.CUSTOMER) {
             orders.forEach { order ->
                 val prevStatus = previousOrderStatusMap[order.orderId]
                 if (prevStatus != null && prevStatus != order.status) {
-                    // Only alert the student if this is their own order
                     if (viewModel.isStudentOwnOrder(order)) {
                         when (order.status) {
                             OrderStatus.ACCEPTED_PREPARING -> {
@@ -235,21 +242,24 @@ fun RestaurantApp(
                 }
             }
         }
-        previousOrderStatusMap = orders.associate { it.orderId to it.status }
+        previousOrderStatusMap.clear()
+        orders.forEach { previousOrderStatusMap[it.orderId] = it.status }
     }
 
-    // 3. Phone Status Bar Notification for Admin/Chef Custom Price Proposal (Only student's own order)
-    var notifiedProposalOrderId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(pendingPriceProposalOrder) {
-        pendingPriceProposalOrder?.let { proposal ->
-            if (proposal.orderId != notifiedProposalOrderId) {
-                if (viewModel.isStudentOwnOrder(proposal)) {
-                    notifiedProposalOrderId = proposal.orderId
-                    CanteenNotificationHelper.showCustomPriceNotification(
-                        context,
-                        proposal,
-                        proposal.proposedCustomPrice ?: proposal.totalAmount
-                    )
+    // 3. Phone Status Bar Notification for Admin/Chef Custom Price Proposal (Only when Student mode is open)
+    val notifiedProposalRef = remember { arrayOfNulls<String>(1) }
+    LaunchedEffect(pendingPriceProposalOrder, latestMode) {
+        if (latestMode == AppMode.CUSTOMER) {
+            pendingPriceProposalOrder?.let { proposal ->
+                if (proposal.orderId != notifiedProposalRef[0]) {
+                    if (viewModel.isStudentOwnOrder(proposal)) {
+                        notifiedProposalRef[0] = proposal.orderId
+                        CanteenNotificationHelper.showCustomPriceNotification(
+                            context,
+                            proposal,
+                            proposal.proposedCustomPrice ?: proposal.totalAmount
+                        )
+                    }
                 }
             }
         }
@@ -338,7 +348,9 @@ fun RestaurantApp(
                         onTriggerAutoPurge = { viewModel.triggerAutoPurgeNow() },
                         onFillWaitlistForTesting = { viewModel.fillWaitlistForTesting() },
                         onResetWaitlistOrders = { viewModel.resetWaitlistOrders() },
-                        onSetCustomPrice = { viewModel.openPriceAdjustmentForOrder(it) }
+                        onSetCustomPrice = { viewModel.openPriceAdjustmentForOrder(it) },
+                        feedbackList = feedbackList,
+                        unavailableIngredients = unavailableIngredients
                     )
                 }
 
@@ -350,6 +362,8 @@ fun RestaurantApp(
                         menuItems = viewModel.allMenuItems,
                         unavailableItemIds = unavailableItemIds,
                         onToggleItemAvailability = { viewModel.toggleItemAvailability(it) },
+                        unavailableIngredients = unavailableIngredients,
+                        onToggleIngredientAvailability = { viewModel.toggleIngredientAvailability(it) },
                         onFillWaitlistForTesting = { viewModel.fillWaitlistForTesting() },
                         onResetWaitlistOrders = { viewModel.resetWaitlistOrders() },
                         onTriggerAutoPurge = { viewModel.triggerAutoPurgeNow() },
@@ -369,6 +383,7 @@ fun RestaurantApp(
             onQuantityChange = { viewModel.setCustomiseQuantity(it) },
             excludedIngredients = excludedIngredients,
             onToggleIngredient = { viewModel.toggleIngredientExclusion(it) },
+            unavailableIngredients = unavailableIngredients,
             chefNote = chefNote,
             onChefNoteChange = { viewModel.setChefNote(it) },
             spicePreference = spicePreference,
@@ -451,12 +466,24 @@ fun RestaurantApp(
             onDismiss = { viewModel.dismissPriceAdjustment() }
         )
 
-        // Customer Price Acceptance Dialog
-        CustomizationPriceCustomerDialog(
-            order = pendingPriceProposalOrder,
-            onAcceptCustomPrice = { viewModel.acceptCustomPrice(it) },
-            onDeclineCustomPrice = { viewModel.declineCustomPrice(it) },
-            onDismiss = { /* Customer can choose to accept or decline */ }
-        )
+        // Student Name Prompt (shown after student login if name not yet saved)
+        if (currentMode == AppMode.CUSTOMER) {
+            StudentNamePromptDialog(
+                isOpen = showStudentNamePrompt,
+                initialName = savedStudentName,
+                onSaveName = { viewModel.saveStudentName(context, it) },
+                onDismiss = { viewModel.dismissStudentNamePrompt() }
+            )
+        }
+
+        // Customer Price Acceptance Dialog (ONLY shown when Student mode is active)
+        if (currentMode == AppMode.CUSTOMER) {
+            CustomizationPriceCustomerDialog(
+                order = pendingPriceProposalOrder,
+                onAcceptCustomPrice = { viewModel.acceptCustomPrice(it) },
+                onDeclineCustomPrice = { viewModel.declineCustomPrice(it) },
+                onDismiss = { /* Customer can choose to accept or decline */ }
+            )
+        }
     }
 }

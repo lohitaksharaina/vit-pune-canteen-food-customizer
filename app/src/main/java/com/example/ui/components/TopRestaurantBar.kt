@@ -41,9 +41,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.AuthUser
 import com.example.data.model.UserRole
-import com.example.ui.theme.FlameOrange
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.CyberBg
+import com.example.ui.theme.CyberSurface
+import com.example.ui.theme.CyberSurfaceElevated
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.NonVegRed
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SunnyYellow
+import com.example.ui.theme.WarmHighlightBg
 import com.example.ui.viewmodel.AppMode
 
 @Composable
@@ -60,8 +71,8 @@ fun TopRestaurantBar(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
+        color = CreamBg,
+        tonalElevation = 0.dp,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -76,34 +87,34 @@ fun TopRestaurantBar(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(40.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(FlameOrange),
+                            .background(NeonCyan)
+                            .border(1.5.dp, OutlineBlack, RoundedCornerShape(10.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.SoupKitchen,
                             contentDescription = "Canteen Logo",
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
+                            tint = CyberBg,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "VIT PUNE CANTEEN",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 0.8.sp
-                                ),
-                                color = WarmIvory
-                            )
-                        }
+                        Text(
+                            text = "VIT PUNE CANTEEN",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.4.sp
+                            ),
+                            color = InkBlack
+                        )
                         Text(
                             text = "Vishwakarma Institute of Technology • Pune",
                             style = MaterialTheme.typography.labelSmall,
@@ -113,13 +124,16 @@ fun TopRestaurantBar(
                 }
 
                 // Action icons: User Badge, Sync Status, Feedback & Logout
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     // Logged in user tag
                     if (currentUser != null) {
-                        val roleColor = when (currentUser.role) {
-                            UserRole.STUDENT -> Color(0xFF1565C0)
-                            UserRole.CHEF -> Color(0xFFE65100)
-                            UserRole.ADMIN -> Color(0xFF6A1B9A)
+                        val roleBg = when (currentUser.role) {
+                            UserRole.STUDENT -> WarmHighlightBg
+                            UserRole.CHEF -> MintBg
+                            UserRole.ADMIN -> CoralBg
                         }
                         val roleIcon = when (currentUser.role) {
                             UserRole.STUDENT -> Icons.Default.School
@@ -129,9 +143,9 @@ fun TopRestaurantBar(
 
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(roleColor.copy(alpha = 0.2f))
-                                .border(1.dp, roleColor.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                                .clip(CircleShape)
+                                .background(roleBg)
+                                .border(1.5.dp, OutlineBlack, CircleShape)
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                                 .testTag("user_role_badge")
                         ) {
@@ -139,48 +153,53 @@ fun TopRestaurantBar(
                                 Icon(
                                     imageVector = roleIcon,
                                     contentDescription = null,
-                                    tint = roleColor,
+                                    tint = InkBlack,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = currentUser.role.badge,
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.ExtraBold,
                                         fontSize = 11.sp
                                     ),
-                                    color = WarmIvory
+                                    color = InkBlack
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(4.dp))
                     }
 
                     IconButton(
                         onClick = onOpenFeedback,
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(CyberSurfaceElevated)
+                            .border(1.dp, OutlineBlack, CircleShape)
                             .testTag("feedback_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Feedback,
                             contentDescription = "Feedback",
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(20.dp)
+                            tint = InkBlack,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
 
                     IconButton(
                         onClick = onOpenSyncSettings,
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(if (isCloudSyncConnected) MintBg else CoralBg)
+                            .border(1.5.dp, OutlineBlack, CircleShape)
                             .testTag("sync_settings_button")
                     ) {
                         Icon(
                             imageVector = if (isCloudSyncConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,
                             contentDescription = "Cloud Sync",
-                            tint = if (isCloudSyncConnected) Color(0xFF00E676) else Color(0xFFFF5252),
-                            modifier = Modifier.size(20.dp)
+                            tint = if (isCloudSyncConnected) MintGreen else NonVegRed,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
 
@@ -188,20 +207,23 @@ fun TopRestaurantBar(
                     IconButton(
                         onClick = onLogout,
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(CoralBg)
+                            .border(1.5.dp, OutlineBlack, CircleShape)
                             .testTag("logout_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Logout,
                             contentDescription = "Logout",
                             tint = NonVegRed,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Bottom Row: Mode Switcher & Capacity Status Tag
             Row(
@@ -212,8 +234,9 @@ fun TopRestaurantBar(
                 // Mode Switcher depending on User Role
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(CyberSurface)
+                        .border(1.dp, OutlineBlack.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
                         .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -280,11 +303,16 @@ fun TopRestaurantBar(
                 // Live Active Kitchen Capacity Indicator
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(CircleShape)
                         .background(
-                            if (isWaitlistActive) Color(0xFF4A1010) else Color(0xFF281E15)
+                            if (isWaitlistActive) CoralBg else MintBg
                         )
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .border(
+                            1.5.dp,
+                            if (isWaitlistActive) NonVegRed else OutlineBlack,
+                            CircleShape
+                        )
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isWaitlistActive) {
@@ -292,32 +320,32 @@ fun TopRestaurantBar(
                                 imageVector = Icons.Default.Warning,
                                 contentDescription = "Waitlist Full",
                                 tint = NonVegRed,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "WAITLIST (${activeOrdersCount}/30)",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 10.sp
                                 ),
-                                color = Color(0xFFFF8A80)
+                                color = NonVegRed
                             )
                         } else {
                             Box(
                                 modifier = Modifier
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(FlameOrange)
+                                    .background(MintGreen)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = "Active Kitchen: $activeOrdersCount/30",
+                                text = "Kitchen: $activeOrdersCount/30",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.sp
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp
                                 ),
-                                color = MaterialTheme.colorScheme.secondary
+                                color = InkBlack
                             )
                         }
                     }
@@ -337,8 +365,12 @@ private fun ModePill(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (isSelected) FlameOrange else Color.Transparent)
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (isSelected) NeonCyan else Color.Transparent)
+            .then(
+                if (isSelected) Modifier.border(1.dp, NeonCyan, RoundedCornerShape(9.dp))
+                else Modifier
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp)
             .testTag(testTag),
@@ -348,16 +380,16 @@ private fun ModePill(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (isSelected) CyberBg else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium
                 ),
-                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isSelected) CyberBg else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

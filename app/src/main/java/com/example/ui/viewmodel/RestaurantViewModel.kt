@@ -12,6 +12,7 @@ import com.example.data.model.MenuCategory
 import com.example.data.model.MenuItem
 import com.example.data.model.OrderStatus
 import com.example.data.model.RestaurantOrder
+import com.example.data.model.StudentFeedback
 import com.example.data.repository.OrderRepository
 import com.example.util.MonthlyRevenueReport
 import com.example.util.RevenueReportGenerator
@@ -52,9 +53,20 @@ class RestaurantViewModel : ViewModel() {
 
     // Menu Stock / Availability Management — synced from Firestore via Repository
     val unavailableItemIds: StateFlow<Set<String>> = repository.unavailableItemIds
+    val unavailableIngredients: StateFlow<Set<String>> = repository.unavailableIngredients
+    val feedbackList: StateFlow<List<StudentFeedback>> = repository.feedbackList
+
+    // Persistent Student Name (saved in SharedPreferences until app uninstall)
+    private val _savedStudentName = MutableStateFlow("")
+    val savedStudentName: StateFlow<String> = _savedStudentName.asStateFlow()
+
+    private val _showStudentNamePrompt = MutableStateFlow(false)
+    val showStudentNamePrompt: StateFlow<Boolean> = _showStudentNamePrompt.asStateFlow()
 
     // Authenticated Google Account for Cloud Sync
-    private val _userEmail = MutableStateFlow<String?>(Firebase.auth.currentUser?.email ?: AuthManager.TARGET_GMAIL)
+    private val _userEmail = MutableStateFlow<String?>(
+        try { Firebase.auth.currentUser?.email } catch (_: Exception) { null } ?: AuthManager.TARGET_GMAIL
+    )
     val userEmail: StateFlow<String?> = _userEmail.asStateFlow()
 
     // Menu state
@@ -192,6 +204,7 @@ class RestaurantViewModel : ViewModel() {
     val pendingPriceProposalOrder: StateFlow<RestaurantOrder?> = _pendingPriceProposalOrder.asStateFlow()
 
     fun initFirestore(context: Context) {
+        loadSavedStudentName(context)
         repository.initFirestore(context)
         _userEmail.value = Firebase.auth.currentUser?.email ?: AuthManager.TARGET_GMAIL
         // Listen for new order events and forward for notification
@@ -463,8 +476,46 @@ class RestaurantViewModel : ViewModel() {
     }
 
     fun submitFeedback() {
+        val studentName = _savedStudentName.value.ifBlank {
+            _customerName.value.ifBlank { _currentUser.value?.displayName ?: "VIT Student" }
+        }
+        repository.submitFeedback(
+            studentName = studentName,
+            rating = _feedbackRating.value,
+            comment = _feedbackComment.value
+        )
         _feedbackSubmitted.value = true
+        _feedbackComment.value = ""
         showTransientStatus("Thank you for your VIT Pune canteen feedback!")
+    }
+
+    // Persistent Student Name helpers (SharedPreferences)
+    fun loadSavedStudentName(context: Context) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_STUDENT_NAME, "")?.trim().orEmpty()
+        _savedStudentName.value = saved
+        if (saved.isNotBlank()) {
+            _customerName.value = saved
+        }
+    }
+
+    fun saveStudentName(context: Context, name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isBlank()) return
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STUDENT_NAME, trimmed).apply()
+        _savedStudentName.value = trimmed
+        _customerName.value = trimmed
+        _showStudentNamePrompt.value = false
+        showTransientStatus("Saved student name: $trimmed")
+    }
+
+    fun openStudentNamePrompt() {
+        _showStudentNamePrompt.value = true
+    }
+
+    fun dismissStudentNamePrompt() {
+        _showStudentNamePrompt.value = false
     }
 
     // Authentication Actions
@@ -475,13 +526,22 @@ class RestaurantViewModel : ViewModel() {
             when (user.role) {
                 UserRole.STUDENT -> {
                     _currentMode.value = AppMode.CUSTOMER
-                    _customerName.value = user.displayName
+                    val savedName = _savedStudentName.value
+                    if (savedName.isNotBlank()) {
+                        _customerName.value = savedName
+                        _showStudentNamePrompt.value = false
+                    } else {
+                        _customerName.value = user.displayName
+                        _showStudentNamePrompt.value = true
+                    }
                 }
                 UserRole.CHEF -> {
                     _currentMode.value = AppMode.CHEF
+                    _showStudentNamePrompt.value = false
                 }
                 UserRole.ADMIN -> {
                     _currentMode.value = AppMode.ADMIN
+                    _showStudentNamePrompt.value = false
                 }
             }
             showTransientStatus("Welcome, ${user.displayName}! Signed in as ${user.role.badge}.")
@@ -516,6 +576,21 @@ class RestaurantViewModel : ViewModel() {
         } else {
             showTransientStatus("Item marked Sold Out (Unavailable).")
         }
+    }
+
+    fun toggleIngredientAvailability(ingredient: String) {
+        val isCurrentlyUnavailable = unavailableIngredients.value.contains(ingredient)
+        repository.toggleIngredientAvailability(ingredient)
+        if (isCurrentlyUnavailable) {
+            showTransientStatus("Ingredient '$ingredient' marked In Stock.")
+        } else {
+            showTransientStatus("Ingredient '$ingredient' marked Out of Stock.")
+        }
+    }
+
+    companion object {
+        private const val PREFS_NAME = "vit_canteen_prefs"
+        private const val KEY_STUDENT_NAME = "saved_student_name"
     }
 
     // Revenue Report

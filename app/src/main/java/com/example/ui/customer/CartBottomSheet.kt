@@ -50,10 +50,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CustomisedOrderItem
 import com.example.ui.components.VegNonVegSymbol
-import com.example.ui.theme.FlameOrange
+import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintGreen
 import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SoftBeige
+import com.example.ui.theme.SunnyYellow
 import com.example.ui.theme.WaitlistAmber
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.WarmHighlightBg
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,7 +92,7 @@ fun CartBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = CreamBg,
         dragHandle = {
             Box(
                 modifier = Modifier
@@ -112,29 +119,30 @@ fun CartBottomSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(FlameOrange),
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(SunnyYellow)
+                            .border(1.5.dp, OutlineBlack, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
+                            tint = InkBlack,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
                             text = "Your Dining Cart",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = WarmIvory
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+                            color = InkBlack
                         )
                         Text(
                             text = "${cartItems.sumOf { it.quantity }} items selected",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -142,7 +150,7 @@ fun CartBottomSheet(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = InkBlack
                     )
                 }
             }
@@ -154,9 +162,9 @@ fun CartBottomSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF381507))
-                        .border(1.dp, WaitlistAmber, RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(WarmHighlightBg)
+                        .border(1.5.dp, OutlineBlack, RoundedCornerShape(16.dp))
                         .padding(12.dp)
                         .testTag("cart_waitlist_warning")
                 ) {
@@ -171,13 +179,13 @@ fun CartBottomSheet(
                         Column {
                             Text(
                                 text = "Kitchen Capacity Full ($activeOrdersCount/30)",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = WaitlistAmber
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                color = InkBlack
                             )
                             Text(
                                 text = "Checkout is temporarily paused because active orders have reached 30. Your cart is preserved. Please wait until ongoing canteen orders clear.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFFFD180),
+                                color = InkBlack.copy(alpha = 0.85f),
                                 modifier = Modifier.padding(top = 2.dp)
                             )
                         }
@@ -229,8 +237,8 @@ fun CartBottomSheet(
                         // Diner and Table details
                         Text(
                             text = "Table & Guest Information",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = WarmIvory
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = InkBlack
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -245,12 +253,14 @@ fun CartBottomSheet(
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("cart_table_input"),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = WarmIvory,
-                                    unfocusedTextColor = WarmIvory,
-                                    focusedBorderColor = FlameOrange,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    focusedTextColor = InkBlack,
+                                    unfocusedTextColor = InkBlack,
+                                    focusedBorderColor = OutlineBlack,
+                                    unfocusedBorderColor = OutlineBlack
                                 ),
                                 singleLine = true
                             )
@@ -262,12 +272,14 @@ fun CartBottomSheet(
                                 modifier = Modifier
                                     .weight(1.5f)
                                     .testTag("cart_guest_name_input"),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = WarmIvory,
-                                    unfocusedTextColor = WarmIvory,
-                                    focusedBorderColor = FlameOrange,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    focusedTextColor = InkBlack,
+                                    unfocusedTextColor = InkBlack,
+                                    focusedBorderColor = OutlineBlack,
+                                    unfocusedBorderColor = OutlineBlack
                                 ),
                                 singleLine = true
                             )
@@ -278,15 +290,16 @@ fun CartBottomSheet(
                         // Bill Price Breakdown
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.5.dp, OutlineBlack),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                                containerColor = MaterialTheme.colorScheme.surface
                             )
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(12.dp)
+                                    .padding(14.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -299,8 +312,8 @@ fun CartBottomSheet(
                                     )
                                     Text(
                                         text = "₹${subtotal.toInt()}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = WarmIvory
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                        color = InkBlack
                                     )
                                 }
                                 Row(
@@ -316,12 +329,12 @@ fun CartBottomSheet(
                                     )
                                     Text(
                                         text = "₹${String.format(Locale.getDefault(), "%.2f", gst)}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = WarmIvory
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                        color = InkBlack
                                     )
                                 }
                                 Divider(
-                                    color = MaterialTheme.colorScheme.outline,
+                                    color = MaterialTheme.colorScheme.outlineVariant,
                                     modifier = Modifier.padding(vertical = 8.dp)
                                 )
                                 Row(
@@ -331,14 +344,14 @@ fun CartBottomSheet(
                                 ) {
                                     Text(
                                         text = "Payable at Counter:",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = WarmIvory
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = InkBlack
                                     )
                                     Text(
                                         text = "₹${String.format(Locale.getDefault(), "%.2f", total)}",
                                         style = MaterialTheme.typography.titleLarge.copy(
                                             fontWeight = FontWeight.Black,
-                                            color = MaterialTheme.colorScheme.secondary
+                                            color = MintGreen
                                         )
                                     )
                                 }
@@ -355,10 +368,13 @@ fun CartBottomSheet(
                                 .fillMaxWidth()
                                 .height(54.dp)
                                 .testTag("checkout_generate_bill_button"),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = CircleShape,
+                            border = BorderStroke(1.5.dp, if (isWaitlistActive) MaterialTheme.colorScheme.outlineVariant else OutlineBlack),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = FlameOrange,
-                                disabledContainerColor = Color(0xFF4A3828)
+                                containerColor = SunnyYellow,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                disabledContainerColor = SoftBeige,
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         ) {
                             Row(
@@ -369,7 +385,7 @@ fun CartBottomSheet(
                                     imageVector = if (isWaitlistActive) Icons.Default.HourglassTop else Icons.Default.ReceiptLong,
                                     contentDescription = null,
                                     modifier = Modifier.size(20.dp),
-                                    tint = if (isWaitlistActive) Color(0xFFB09A87) else Color.White
+                                    tint = if (isWaitlistActive) MaterialTheme.colorScheme.onSurfaceVariant else InkBlack
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
@@ -377,8 +393,8 @@ fun CartBottomSheet(
                                         "Checkout Paused (Kitchen Full: 30/30)"
                                     else
                                         "Generate Counter Bill • ₹${total.toInt()}",
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = if (isWaitlistActive) Color(0xFFB09A87) else Color.White
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = if (isWaitlistActive) MaterialTheme.colorScheme.onSurfaceVariant else InkBlack
                                 )
                             }
                         }
@@ -399,9 +415,10 @@ private fun CartItemRow(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.5.dp, OutlineBlack),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Column(
@@ -422,8 +439,8 @@ private fun CartItemRow(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = item.name,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = WarmIvory
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = InkBlack
                     )
                 }
 
@@ -445,8 +462,8 @@ private fun CartItemRow(
                 Text(
                     text = "🚫 Excluded: ${item.dislikedIngredients.joinToString(", ")}",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFFFF8A80)
+                        fontWeight = FontWeight.Bold,
+                        color = NonVegRed
                     ),
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -457,7 +474,8 @@ private fun CartItemRow(
                 Text(
                     text = "📝 Note for Chef: \"${item.chefNote}\"",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        color = MaterialTheme.colorScheme.secondary
+                        fontWeight = FontWeight.Medium,
+                        color = InkBlack.copy(alpha = 0.75f)
                     ),
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -474,8 +492,8 @@ private fun CartItemRow(
                 Text(
                     text = "₹${item.totalPrice.toInt()} (₹${item.unitPrice.toInt()} each)",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary
+                        fontWeight = FontWeight.ExtraBold,
+                        color = InkBlack
                     )
                 )
 
@@ -485,20 +503,21 @@ private fun CartItemRow(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface)
+                            .background(SoftBeige)
+                            .border(1.dp, OutlineBlack, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
                             contentDescription = "Minus",
-                            tint = WarmIvory,
+                            tint = InkBlack,
                             modifier = Modifier.size(14.dp)
                         )
                     }
 
                     Text(
                         text = "${item.quantity}",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = WarmIvory,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = InkBlack,
                         modifier = Modifier.padding(horizontal = 10.dp)
                     )
 
@@ -507,12 +526,13 @@ private fun CartItemRow(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(FlameOrange)
+                            .background(SunnyYellow)
+                            .border(1.dp, OutlineBlack, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Plus",
-                            tint = Color.White,
+                            tint = InkBlack,
                             modifier = Modifier.size(14.dp)
                         )
                     }

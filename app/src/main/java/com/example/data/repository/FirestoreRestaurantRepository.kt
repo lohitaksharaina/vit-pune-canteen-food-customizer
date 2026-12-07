@@ -9,6 +9,7 @@ import com.example.data.model.MenuCategory
 import com.example.data.model.MenuItem
 import com.example.data.model.OrderStatus
 import com.example.data.model.RestaurantOrder
+import com.example.data.model.StudentFeedback
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FieldValue
@@ -27,6 +28,7 @@ class FirestoreRestaurantRepository(
         private const val TAG = "FirestoreRepo"
         const val COLLECTION_ORDERS = "orders"
         const val COLLECTION_MENU = "menu_items"
+        const val COLLECTION_FEEDBACK = "canteen_feedback"
 
         @Volatile
         private var instance: FirestoreRestaurantRepository? = null
@@ -299,6 +301,95 @@ class FirestoreRestaurantRepository(
             Log.d(TAG, "Synced unavailable items (${unavailableIds.size}) to Firestore")
         } catch (e: Exception) {
             Log.w(TAG, "Failed syncing unavailable items", e)
+        }
+    }
+
+    /**
+     * Real-time listener for out-of-stock customization ingredients across devices.
+     */
+    fun observeUnavailableIngredientsRealtime(channelCode: String): Flow<Set<String>> = callbackFlow {
+        val docRef = firestore.collection("canteen_settings").document("${channelCode}_availability")
+        val registration = docRef.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                Log.w(TAG, "Ingredient availability listen error", error)
+                return@addSnapshotListener
+            }
+            if (snapshot != null && snapshot.exists()) {
+                @Suppress("UNCHECKED_CAST")
+                val ingredients = (snapshot.get("unavailableIngredients") as? List<String>)?.toSet() ?: emptySet()
+                trySend(ingredients)
+            } else {
+                trySend(emptySet())
+            }
+        }
+        awaitClose { registration.remove() }
+    }
+
+    /**
+     * Updates out-of-stock customization ingredients in Firestore so student & chef devices sync immediately.
+     */
+    suspend fun syncUnavailableIngredients(channelCode: String, unavailableIngredients: Set<String>) {
+        val docRef = firestore.collection("canteen_settings").document("${channelCode}_availability")
+        try {
+            docRef.set(mapOf("unavailableIngredients" to unavailableIngredients.toList()), SetOptions.merge()).await()
+            Log.d(TAG, "Synced unavailable ingredients (${unavailableIngredients.size}) to Firestore")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed syncing unavailable ingredients", e)
+        }
+    }
+
+    /**
+     * Real-time listener for student feedback (displayed in Chef mode).
+     */
+    fun observeFeedbackRealtime(channelCode: String): Flow<List<StudentFeedback>> = callbackFlow {
+        val query = firestore.collection(COLLECTION_FEEDBACK)
+            .whereEqualTo("channelCode", channelCode)
+        val registration = query.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                Log.w(TAG, "Feedback listen error", error)
+                return@addSnapshotListener
+            }
+            if (snapshot != null) {
+                val list = snapshot.documents.mapNotNull { doc ->
+                    try {
+                        StudentFeedback(
+                            id = doc.getString("id") ?: doc.id,
+                            studentName = doc.getString("studentName") ?: "Student",
+                            rating = doc.getLong("rating")?.toInt() ?: 5,
+                            comment = doc.getString("comment") ?: "",
+                            createdAt = doc.getTimestamp("createdAt")?.toDate()?.time
+                                ?: doc.getLong("createdAtMillis")
+                                ?: System.currentTimeMillis()
+                        )
+                    } catch (e: Exception) {
+                        null
+                    }
+                }.sortedByDescending { it.createdAt }
+                trySend(list)
+            }
+        }
+        awaitClose { registration.remove() }
+    }
+
+    /**
+     * Saves student feedback to Firestore.
+     */
+    suspend fun saveFeedback(feedback: StudentFeedback, channelCode: String) {
+        val docRef = firestore.collection(COLLECTION_FEEDBACK).document(feedback.id)
+        val payload = hashMapOf<String, Any>(
+            "id" to feedback.id,
+            "studentName" to feedback.studentName,
+            "rating" to feedback.rating,
+            "comment" to feedback.comment,
+            "channelCode" to channelCode,
+            "createdAtMillis" to feedback.createdAt,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        try {
+            docRef.set(payload).await()
+            Log.d(TAG, "Feedback ${feedback.id} saved to Firestore")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed saving feedback to Firestore", e)
         }
     }
 

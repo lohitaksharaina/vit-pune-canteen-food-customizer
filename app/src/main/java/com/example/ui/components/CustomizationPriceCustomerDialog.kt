@@ -37,12 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import com.example.data.model.CustomizationPricingStatus
 import com.example.data.model.RestaurantOrder
-import com.example.ui.theme.FlameOrange
-import com.example.ui.theme.SuccessGreen
-import com.example.ui.theme.WaitlistAmber
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SunnyYellow
+import com.example.ui.theme.WarmHighlightBg
 import java.util.Locale
 
 @Composable
@@ -68,9 +76,10 @@ fun CustomizationPriceCustomerDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .testTag("customization_price_customer_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(2.dp, OutlineBlack),
+            colors = CardDefaults.cardColors(containerColor = CreamBg),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -85,33 +94,34 @@ fun CustomizationPriceCustomerDialog(
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(FlameOrange.copy(alpha = 0.2f)),
+                            .clip(CircleShape)
+                            .background(SunnyYellow)
+                            .border(1.5.dp, OutlineBlack, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Tune,
                             contentDescription = null,
-                            tint = FlameOrange,
-                            modifier = Modifier.size(24.dp)
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             text = "Customization Price Review",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = WarmIvory
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                            color = InkBlack
                         )
                         Text(
                             text = "Order #${order.orderNumber} • ${order.tableNumber}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(
                     text = "The canteen staff has reviewed your dish customization and proposed an updated price:",
@@ -124,19 +134,20 @@ fun CustomizationPriceCustomerDialog(
                 // Price Comparison Box
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.5.dp, OutlineBlack),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = "Standard Base Price:", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                            Text(text = "Standard Base Price:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 text = "₹${String.format(Locale.getDefault(), "%.2f", order.subtotal)}",
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                color = WarmIvory
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
 
@@ -149,23 +160,34 @@ fun CustomizationPriceCustomerDialog(
                         ) {
                             Text(
                                 text = "New Customized Price:",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = FlameOrange
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = CoralOrange
                             )
                             Text(
                                 text = "₹${String.format(Locale.getDefault(), "%.2f", proposedPrice)}",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = FlameOrange
+                                color = CoralOrange
                             )
                         }
 
                         if (!order.priceAdjustmentNote.isNullOrBlank()) {
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Admin Note: \"${order.priceAdjustmentNote}\"",
-                                style = MaterialTheme.typography.labelSmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
-                                color = Color(0xFFFFCC80)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(WarmHighlightBg)
+                                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                            ) {
+                                Text(
+                                    text = "Admin Note: \"${order.priceAdjustmentNote}\"",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    color = InkBlack
+                                )
+                            }
                         }
                     }
                 }
@@ -201,15 +223,17 @@ fun CustomizationPriceCustomerDialog(
                         onClick = { onAcceptCustomPrice(order.orderId) },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .height(48.dp)
                             .testTag("accept_custom_price_btn"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen)
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        colors = ButtonDefaults.buttonColors(containerColor = MintGreen)
                     ) {
                         Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Accept & Cook Custom Food (₹${proposedTotal.toInt()})",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
                             color = Color.White
                         )
                     }
@@ -219,15 +243,18 @@ fun CustomizationPriceCustomerDialog(
                         onClick = { onDeclineCustomPrice(order.orderId) },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .height(48.dp)
                             .testTag("decline_custom_price_btn"),
-                        shape = RoundedCornerShape(12.dp)
+                        border = BorderStroke(1.5.dp, NonVegRed),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = CoralBg),
+                        shape = CircleShape
                     ) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFFFF8A80))
+                        Icon(imageVector = Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp), tint = NonVegRed)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Decline & Keep Normal Food (₹${order.totalAmount.toInt()})",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = Color(0xFFFF8A80)
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = NonVegRed
                         )
                     }
                 }

@@ -54,9 +54,17 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
-import com.example.ui.theme.FlameOrange
-import com.example.ui.theme.SuccessGreen
-import com.example.ui.theme.WarmIvory
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SkyBlue
+import com.example.ui.theme.SunnyYellow
 import com.example.util.MonthlyRevenueReport
 import com.example.util.RevenueReportGenerator
 import java.util.Locale
@@ -101,10 +109,11 @@ fun AdminRevenueReportDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 680.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(24.dp))
+                .border(2.dp, OutlineBlack, RoundedCornerShape(24.dp))
                 .testTag("admin_revenue_report_dialog"),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp
+            color = CreamBg,
+            tonalElevation = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -121,28 +130,29 @@ fun AdminRevenueReportDialog(
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFF1A237E)),
+                                .clip(CircleShape)
+                                .background(SunnyYellow)
+                                .border(1.5.dp, OutlineBlack, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PictureAsPdf,
                                 contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
                                 text = "Revenue & Sales Analytics",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = WarmIvory
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                                color = InkBlack
                             )
                             Text(
                                 text = "${report.fileName}.pdf • ${report.monthYearStr}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -151,7 +161,7 @@ fun AdminRevenueReportDialog(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -169,25 +179,25 @@ fun AdminRevenueReportDialog(
                     ReportStatChip(
                         title = "Gross Revenue",
                         value = "₹${String.format(Locale.getDefault(), "%.0f", report.totalGrossRevenue)}",
-                        color = SuccessGreen,
+                        color = MintGreen,
                         modifier = Modifier.weight(1f)
                     )
                     ReportStatChip(
                         title = "Settled Orders",
                         value = "${report.totalSettledOrders} / ${report.totalOrdersCount}",
-                        color = Color(0xFF64B5F6),
+                        color = SkyBlue,
                         modifier = Modifier.weight(1f)
                     )
                     ReportStatChip(
                         title = "GST (5%)",
                         value = "₹${String.format(Locale.getDefault(), "%.1f", report.totalGst)}",
-                        color = FlameOrange,
+                        color = CoralOrange,
                         modifier = Modifier.weight(1f)
                     )
                     ReportStatChip(
                         title = "Avg Order",
                         value = "₹${String.format(Locale.getDefault(), "%.0f", report.averageOrderValue)}",
-                        color = Color(0xFFCE93D8),
+                        color = InkBlack,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -223,7 +233,7 @@ fun AdminRevenueReportDialog(
                             Text(
                                 text = day.dateStr,
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                color = WarmIvory
+                                color = InkBlack
                             )
                             Text(
                                 text = "${day.ordersCount} orders",
@@ -233,7 +243,7 @@ fun AdminRevenueReportDialog(
                             Text(
                                 text = "₹${String.format(Locale.getDefault(), "%.2f", day.revenue)}",
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = SuccessGreen
+                                color = MintGreen
                             )
                         }
                     }
@@ -243,8 +253,8 @@ fun AdminRevenueReportDialog(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "PER-ITEM SALES BREAKDOWN (${report.itemSales.size} Dishes)",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp),
-                            color = MaterialTheme.colorScheme.secondary
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp),
+                            color = InkBlack
                         )
                     }
 
@@ -252,8 +262,9 @@ fun AdminRevenueReportDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -261,8 +272,8 @@ fun AdminRevenueReportDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = itemStat.itemName,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                    color = WarmIvory
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = InkBlack
                                 )
                                 Text(
                                     text = "Sold: ${itemStat.quantitySold} units (${String.format(Locale.getDefault(), "%.1f", itemStat.percentageOfTotal)}% share)",
@@ -272,8 +283,8 @@ fun AdminRevenueReportDialog(
                             }
                             Text(
                                 text = "₹${String.format(Locale.getDefault(), "%.2f", itemStat.totalRevenue)}",
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = FlameOrange
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.ExtraBold),
+                                color = CoralOrange
                             )
                         }
                     }
@@ -285,7 +296,7 @@ fun AdminRevenueReportDialog(
                     Text(
                         text = saveStatusMsg ?: "",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (saveStatusMsg?.startsWith("✓") == true) SuccessGreen else Color(0xFFFF8A80)
+                        color = if (saveStatusMsg?.startsWith("✓") == true) MintGreen else NonVegRed
                     )
                 }
 
@@ -323,12 +334,13 @@ fun AdminRevenueReportDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("download_pdf_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
-                        Icon(imageVector = Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp), tint = WarmIvory)
+                        Icon(imageVector = Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimary)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Download PDF", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+                        Text(text = "Download PDF", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimary)
                     }
 
                     // Upload to Firebase Cloud
@@ -342,12 +354,13 @@ fun AdminRevenueReportDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("upload_firebase_report_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        colors = ButtonDefaults.buttonColors(containerColor = SunnyYellow, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
-                        Icon(imageVector = Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+                        Icon(imageVector = Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimary)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Upload Firebase", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text(text = "Upload Firebase", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }

@@ -41,6 +41,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,11 +55,24 @@ import com.example.data.model.MenuItem
 import com.example.data.model.OrderStatus
 import com.example.data.model.RestaurantOrder
 import com.example.ui.components.VegNonVegSymbol
-import com.example.ui.theme.FlameOrange
+import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.CoralBg
+import com.example.ui.theme.CoralOrange
+import com.example.ui.theme.CyberBg
+import com.example.ui.theme.CyberSurface
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.NonVegRed
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SkyBg
+import com.example.ui.theme.SkyBlue
+import com.example.ui.theme.SoftBeige
 import com.example.ui.theme.SuccessGreen
+import com.example.ui.theme.SunnyYellow
 import com.example.ui.theme.WaitlistAmber
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.WarmHighlightBg
 import java.util.Locale
 
 @Composable
@@ -69,6 +83,8 @@ fun AdminDashboardScreen(
     menuItems: List<MenuItem>,
     unavailableItemIds: Set<String>,
     onToggleItemAvailability: (String) -> Unit,
+    unavailableIngredients: Set<String> = emptySet(),
+    onToggleIngredientAvailability: (String) -> Unit = {},
     onFillWaitlistForTesting: () -> Unit,
     onResetWaitlistOrders: () -> Unit,
     onTriggerAutoPurge: () -> Unit,
@@ -78,10 +94,14 @@ fun AdminDashboardScreen(
     onSetCustomPrice: (RestaurantOrder) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val totalRevenue = orders.filter { it.isPaidAtCounter }.sumOf { it.totalAmount }
-    val settledCount = orders.count { it.status == OrderStatus.COMPLETED_SETTLED }
-    val preparingCount = orders.count { it.status == OrderStatus.ACCEPTED_PREPARING }
-    val incomingCount = orders.count { it.status == OrderStatus.RECEIVED }
+    val totalRevenue = remember(orders) { orders.filter { it.isPaidAtCounter }.sumOf { it.totalAmount } }
+    val settledCount = remember(orders) { orders.count { it.status == OrderStatus.COMPLETED_SETTLED } }
+    val preparingCount = remember(orders) { orders.count { it.status == OrderStatus.ACCEPTED_PREPARING } }
+    val incomingCount = remember(orders) { orders.count { it.status == OrderStatus.RECEIVED } }
+    val customizableOrders = remember(orders) { orders.filter { it.hasCustomizations } }
+    val allIngredients = remember(menuItems) {
+        menuItems.flatMap { it.dislikableIngredients }.distinct().sorted()
+    }
 
     LazyColumn(
         modifier = modifier
@@ -95,11 +115,12 @@ fun AdminDashboardScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = CyberSurface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -111,19 +132,20 @@ fun AdminDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF4A148C)),
+                                    .clip(CircleShape)
+                                    .background(CoralBg)
+                                    .border(1.5.dp, OutlineBlack, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.AdminPanelSettings,
                                     contentDescription = "Admin",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(24.dp)
+                                    tint = CoralOrange,
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -132,14 +154,14 @@ fun AdminDashboardScreen(
                                     text = "CANTEEN ADMINISTRATION",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.5.sp
+                                        letterSpacing = 0.4.sp
                                     ),
-                                    color = WarmIvory
+                                    color = InkBlack
                                 )
                                 Text(
                                     text = "Vishwakarma Institute of Technology • Pune",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -147,17 +169,18 @@ fun AdminDashboardScreen(
                         // Live status pill
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isWaitlistActive) Color(0xFF4A1010) else Color(0xFF1B4D20))
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                .clip(CircleShape)
+                                .background(if (isWaitlistActive) CoralBg else MintBg)
+                                .border(1.5.dp, if (isWaitlistActive) NonVegRed else OutlineBlack, CircleShape)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = if (isWaitlistActive) "WAITLIST FULL" else "CAPACITY OK",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.ExtraBold,
                                     fontSize = 10.sp
                                 ),
-                                color = if (isWaitlistActive) Color(0xFFFF8A80) else SuccessGreen
+                                color = if (isWaitlistActive) NonVegRed else MintGreen
                             )
                         }
                     }
@@ -174,19 +197,20 @@ fun AdminDashboardScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("admin_preview_student_btn"),
-                            shape = RoundedCornerShape(10.dp)
+                            border = BorderStroke(1.5.dp, OutlineBlack),
+                            shape = CircleShape
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Restaurant,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
-                                tint = FlameOrange
+                                tint = InkBlack
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Student Menu",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = WarmIvory
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
 
@@ -195,19 +219,20 @@ fun AdminDashboardScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("admin_preview_cook_btn"),
-                            shape = RoundedCornerShape(10.dp)
+                            border = BorderStroke(1.5.dp, OutlineBlack),
+                            shape = CircleShape
                         ) {
                             Icon(
                                 imageVector = Icons.Default.SoupKitchen,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.secondary
+                                tint = InkBlack
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Kitchen KDS",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = WarmIvory
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
                     }
@@ -221,10 +246,10 @@ fun AdminDashboardScreen(
                 Text(
                     text = "CANTEEN METRICS & LOAD",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.8.sp
                     ),
-                    color = MaterialTheme.colorScheme.secondary
+                    color = InkBlack
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -236,7 +261,8 @@ fun AdminDashboardScreen(
                         title = "Kitchen Load",
                         value = "$activeOrdersCount / 30",
                         subtitle = if (isWaitlistActive) "Waitlist active" else "Normal capacity",
-                        color = if (isWaitlistActive) NonVegRed else FlameOrange,
+                        color = if (isWaitlistActive) NonVegRed else InkBlack,
+                        cardBg = if (isWaitlistActive) CoralBg else WarmHighlightBg,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -244,7 +270,8 @@ fun AdminDashboardScreen(
                         title = "Gross Revenue",
                         value = "₹${String.format(Locale.getDefault(), "%.0f", totalRevenue)}",
                         subtitle = "$settledCount paid at counter",
-                        color = SuccessGreen,
+                        color = MintGreen,
+                        cardBg = MintBg,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -259,7 +286,8 @@ fun AdminDashboardScreen(
                         title = "Incoming Orders",
                         value = "$incomingCount",
                         subtitle = "Awaiting cook accept",
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = SkyBlue,
+                        cardBg = SkyBg,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -267,7 +295,8 @@ fun AdminDashboardScreen(
                         title = "In Preparation",
                         value = "$preparingCount",
                         subtitle = "Currently cooking",
-                        color = Color(0xFFFFB74D),
+                        color = CoralOrange,
+                        cardBg = CoralBg,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -279,7 +308,9 @@ fun AdminDashboardScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                colors = CardDefaults.cardColors(containerColor = CyberSurface)
             ) {
                 Column(
                     modifier = Modifier
@@ -289,10 +320,10 @@ fun AdminDashboardScreen(
                     Text(
                         text = "CAPACITY & DATA RETENTION CONTROLS",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 0.8.sp
                         ),
-                        color = MaterialTheme.colorScheme.secondary
+                        color = InkBlack
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -302,22 +333,26 @@ fun AdminDashboardScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("admin_generate_report_btn"),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A237E))
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, NeonCyan),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = NeonCyan,
+                            contentColor = CyberBg
+                        )
                     ) {
                         Icon(
                             imageVector = Icons.Default.ReceiptLong,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = Color.White
+                            tint = CyberBg
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "📊 Generate Revenue Report (PDF)",
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.ExtraBold
                             ),
-                            color = Color.White
+                            color = CyberBg
                         )
                     }
 
@@ -332,13 +367,14 @@ fun AdminDashboardScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("admin_fill_waitlist_btn"),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A1010))
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, OutlineBlack),
+                            colors = ButtonDefaults.buttonColors(containerColor = CoralBg)
                         ) {
                             Text(
                                 text = "Test 30 Waitlist",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                color = Color(0xFFFF8A80)
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                color = NonVegRed
                             )
                         }
 
@@ -347,27 +383,29 @@ fun AdminDashboardScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("admin_clear_waitlist_btn"),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface)
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, OutlineBlack),
+                            colors = ButtonDefaults.buttonColors(containerColor = SoftBeige)
                         ) {
                             Text(
                                 text = "Clear Test Orders",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                color = WarmIvory
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                color = InkBlack
                             )
                         }
 
                         Button(
                             onClick = onTriggerAutoPurge,
                             modifier = Modifier.testTag("admin_trigger_purge_btn"),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface)
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, OutlineBlack),
+                            colors = ButtonDefaults.buttonColors(containerColor = SoftBeige)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AutoDelete,
                                 contentDescription = "Purge 7 Days",
                                 modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.secondary
+                                tint = InkBlack
                             )
                         }
                     }
@@ -376,17 +414,16 @@ fun AdminDashboardScreen(
         }
 
         // 4. Custom Pricing Requests — orders with customizations
-        val customizableOrders = orders.filter { it.hasCustomizations }
         if (customizableOrders.isNotEmpty()) {
             item {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "CUSTOM PRICE REQUESTS",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.8.sp
                     ),
-                    color = MaterialTheme.colorScheme.secondary
+                    color = InkBlack
                 )
                 Text(
                     text = "Orders with ingredient customizations — propose a price if needed.",
@@ -397,8 +434,8 @@ fun AdminDashboardScreen(
 
             items(customizableOrders, key = { "cpr_${it.orderId}" }) { order ->
                 val pricingStatusColor = when (order.customizationPricingStatus) {
-                    CustomizationPricingStatus.PRICE_PROPOSED_BY_ADMIN -> Color(0xFFFFC107)
-                    CustomizationPricingStatus.ACCEPTED_BY_CUSTOMER -> SuccessGreen
+                    CustomizationPricingStatus.PRICE_PROPOSED_BY_ADMIN -> WaitlistAmber
+                    CustomizationPricingStatus.ACCEPTED_BY_CUSTOMER -> MintGreen
                     CustomizationPricingStatus.DECLINED_BY_CUSTOMER -> NonVegRed
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
@@ -410,8 +447,10 @@ fun AdminDashboardScreen(
                 }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, OutlineBlack.copy(alpha = 0.7f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    colors = CardDefaults.cardColors(containerColor = CyberSurface)
                 ) {
                     Row(
                         modifier = Modifier
@@ -423,8 +462,8 @@ fun AdminDashboardScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "#${order.orderNumber} — ${order.customerName}",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = WarmIvory
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = InkBlack
                             )
                             Text(
                                 text = pricingLabel,
@@ -438,27 +477,121 @@ fun AdminDashboardScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                            val excludedSummary = order.items
+                                .flatMap { it.dislikedIngredients }
+                                .distinct()
+                                .joinToString(", ")
+                            if (excludedSummary.isNotBlank()) {
+                                Text(
+                                    text = "Excluded: $excludedSummary",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = NonVegRed
+                                )
+                            }
+                            val notesSummary = order.items
+                                .mapNotNull { it.chefNote.takeIf { n -> n.isNotBlank() } }
+                                .joinToString(" | ")
+                            if (notesSummary.isNotBlank()) {
+                                Text(
+                                    text = "Note: \"$notesSummary\"",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         if (order.customizationPricingStatus == CustomizationPricingStatus.NONE ||
                             order.customizationPricingStatus == CustomizationPricingStatus.DECLINED_BY_CUSTOMER
                         ) {
                             Button(
                                 onClick = { onSetCustomPrice(order) },
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, NeonCyan),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = NeonCyan,
+                                    contentColor = CyberBg
+                                )
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.CurrencyRupee,
                                     contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(14.dp),
+                                    tint = CyberBg
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Set Price",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = CyberBg
                                 )
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // 4b. Customization Ingredient Stock Manager (Synced to Student & Chef)
+        if (allIngredients.isNotEmpty()) {
+            item {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "CUSTOMIZATION INGREDIENT STOCK",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.8.sp
+                    ),
+                    color = InkBlack
+                )
+                Text(
+                    text = "Review customization ingredients and mark any out-of-stock ingredients. Synced immediately to Student & Chef modes.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            items(allIngredients, key = { "ing_$it" }, contentType = { "admin_ingredient" }) { ingredient ->
+                val isIngOutOfStock = unavailableIngredients.contains(ingredient)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("admin_ingredient_item_$ingredient"),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.5.dp, if (isIngOutOfStock) NonVegRed else OutlineBlack),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isIngOutOfStock) CoralBg else Color.White
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = ingredient,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = if (isIngOutOfStock) NonVegRed else InkBlack
+                            )
+                            Text(
+                                text = if (isIngOutOfStock) "Out of Stock (Disabled in Student customiser)" else "In Stock",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isIngOutOfStock) NonVegRed else MintGreen
+                            )
+                        }
+                        Switch(
+                            checked = !isIngOutOfStock,
+                            onCheckedChange = { onToggleIngredientAvailability(ingredient) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = MintGreen,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = NonVegRed
+                            ),
+                            modifier = Modifier.testTag("admin_ingredient_toggle_$ingredient")
+                        )
                     }
                 }
             }
@@ -469,10 +602,10 @@ fun AdminDashboardScreen(
             Text(
                 text = "MENU STOCK & AVAILABILITY MANAGER",
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.8.sp
                 ),
-                color = MaterialTheme.colorScheme.secondary
+                color = InkBlack
             )
             Text(
                 text = "Toggle items on/off when canteen dishes run out. Sold-out dishes will be blocked from customer orders.",
@@ -487,9 +620,11 @@ fun AdminDashboardScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("admin_stock_item_${item.id}"),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.5.dp, if (isOutOfStock) NonVegRed else OutlineBlack),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isOutOfStock) Color(0xFF2B1C1A) else MaterialTheme.colorScheme.surface
+                    containerColor = if (isOutOfStock) CoralBg else Color.White
                 )
             ) {
                 Row(
@@ -510,15 +645,15 @@ fun AdminDashboardScreen(
                                 Text(
                                     text = item.name,
                                     style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.ExtraBold
                                     ),
-                                    color = if (isOutOfStock) Color(0xFFFF8A80) else WarmIvory
+                                    color = if (isOutOfStock) NonVegRed else InkBlack
                                 )
                                 if (isOutOfStock) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(4.dp))
+                                            .clip(CircleShape)
                                             .background(NonVegRed)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
@@ -546,7 +681,7 @@ fun AdminDashboardScreen(
                             text = if (isOutOfStock) "Unavailable" else "In Stock",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = if (isOutOfStock) Color(0xFFFF8A80) else SuccessGreen
+                                color = if (isOutOfStock) NonVegRed else MintGreen
                             ),
                             modifier = Modifier.padding(end = 6.dp)
                         )
@@ -555,9 +690,9 @@ fun AdminDashboardScreen(
                             onCheckedChange = { onToggleItemAvailability(item.id) },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = SuccessGreen,
-                                uncheckedThumbColor = Color(0xFFFF8A80),
-                                uncheckedTrackColor = Color(0xFF4A1010)
+                                checkedTrackColor = MintGreen,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = NonVegRed
                             ),
                             modifier = Modifier.testTag("admin_toggle_${item.id}")
                         )
@@ -590,24 +725,26 @@ private fun MetricCard(
     value: String,
     subtitle: String,
     color: Color,
+    cardBg: Color = CyberSurface,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.5.dp, OutlineBlack),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = cardBg
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(14.dp)
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))

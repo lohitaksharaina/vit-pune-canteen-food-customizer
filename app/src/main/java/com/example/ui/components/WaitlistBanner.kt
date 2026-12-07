@@ -29,7 +29,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.OutlineBlack
 import com.example.ui.theme.WaitlistAmber
+import com.example.ui.theme.WarmHighlightBg
 
 @Composable
 fun WaitlistBanner(
@@ -47,9 +50,9 @@ fun WaitlistBanner(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF331405))
-                .border(1.dp, WaitlistAmber, RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(WarmHighlightBg)
+                .border(1.5.dp, OutlineBlack, RoundedCornerShape(18.dp))
                 .padding(14.dp)
                 .testTag("waitlist_banner")
         ) {
@@ -70,9 +73,9 @@ fun WaitlistBanner(
                         Text(
                             text = "Peak Capacity Notice • Waitlist Active",
                             style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.ExtraBold
                             ),
-                            color = WaitlistAmber
+                            color = InkBlack
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
@@ -87,7 +90,7 @@ fun WaitlistBanner(
                         style = MaterialTheme.typography.bodySmall.copy(
                             lineHeight = 18.sp
                         ),
-                        color = Color(0xFFFFE0B2),
+                        color = InkBlack.copy(alpha = 0.85f),
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }

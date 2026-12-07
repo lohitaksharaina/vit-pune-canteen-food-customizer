@@ -41,9 +41,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.ui.theme.FlameOrange
-import com.example.ui.theme.SuccessGreen
-import com.example.ui.theme.WarmIvory
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import com.example.ui.theme.CreamBg
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.MintBg
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.OutlineBlack
+import com.example.ui.theme.SunnyYellow
 
 @Composable
 fun CustomerFeedbackDialog(
@@ -62,9 +67,10 @@ fun CustomerFeedbackDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(24.dp))
+                .border(2.dp, OutlineBlack, RoundedCornerShape(24.dp))
                 .testTag("feedback_modal"),
-            color = MaterialTheme.colorScheme.surface
+            color = CreamBg
         ) {
             Column(
                 modifier = Modifier
@@ -80,15 +86,16 @@ fun CustomerFeedbackDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.secondary),
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(SunnyYellow)
+                                .border(1.5.dp, OutlineBlack, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.RateReview,
                                 contentDescription = null,
-                                tint = Color.Black,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -96,16 +103,16 @@ fun CustomerFeedbackDialog(
                         Text(
                             text = "Diner Feedback",
                             style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Black
                             ),
-                            color = WarmIvory
+                            color = InkBlack
                         )
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -115,9 +122,10 @@ fun CustomerFeedbackDialog(
                 if (isSubmitted) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.5.dp, MintGreen),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color(0xFF143318)
+                            containerColor = MintBg
                         )
                     ) {
                         Column(
@@ -129,14 +137,14 @@ fun CustomerFeedbackDialog(
                             Text(
                                 text = "🎉 Thank You!",
                                 style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.ExtraBold
                                 ),
-                                color = SuccessGreen
+                                color = MintGreen
                             )
                             Text(
                                 text = "Your feedback has been sent directly to the VIT canteen chef and kitchen team.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = WarmIvory,
+                                color = InkBlack,
                                 modifier = Modifier.padding(top = 4.dp)
                             )
                         }
@@ -145,15 +153,17 @@ fun CustomerFeedbackDialog(
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        colors = ButtonDefaults.buttonColors(containerColor = SunnyYellow, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
-                        Text("Done")
+                        Text("Done", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 } else {
                     Text(
                         text = "How was your canteen food & dish customisation experience?",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = WarmIvory
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = InkBlack
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -167,7 +177,7 @@ fun CustomerFeedbackDialog(
                             Icon(
                                 imageVector = if (isSelected) Icons.Default.Star else Icons.Default.StarBorder,
                                 contentDescription = "$starIndex stars",
-                                tint = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (isSelected) SunnyYellow else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clickable { onRatingChange(starIndex) }
@@ -180,8 +190,8 @@ fun CustomerFeedbackDialog(
 
                     Text(
                         text = "Notes on Taste, Freshness or Customisations:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = InkBlack
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedTextField(
@@ -198,12 +208,14 @@ fun CustomerFeedbackDialog(
                             .fillMaxWidth()
                             .heightIn(min = 90.dp)
                             .testTag("feedback_comment_input"),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WarmIvory,
-                            unfocusedTextColor = WarmIvory,
-                            focusedBorderColor = FlameOrange,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = InkBlack,
+                            unfocusedTextColor = InkBlack,
+                            focusedBorderColor = OutlineBlack,
+                            unfocusedBorderColor = OutlineBlack
                         ),
                         maxLines = 4
                     )
@@ -216,13 +228,14 @@ fun CustomerFeedbackDialog(
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("submit_feedback_button"),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = FlameOrange)
+                        shape = CircleShape,
+                        border = BorderStroke(1.5.dp, OutlineBlack),
+                        colors = ButtonDefaults.buttonColors(containerColor = SunnyYellow, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         Text(
                             text = "Submit Feedback to Chef",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                            color = InkBlack
                         )
                     }
                 }

@@ -6,6 +6,7 @@ import com.example.data.model.CustomisedOrderItem
 import com.example.data.model.CustomizationPricingStatus
 import com.example.data.model.OrderStatus
 import com.example.data.model.RestaurantOrder
+import com.example.data.model.StudentFeedback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +35,12 @@ class OrderRepository private constructor() {
 
     private val _unavailableItemIds = MutableStateFlow<Set<String>>(emptySet())
     val unavailableItemIds: StateFlow<Set<String>> = _unavailableItemIds.asStateFlow()
+
+    private val _unavailableIngredients = MutableStateFlow<Set<String>>(emptySet())
+    val unavailableIngredients: StateFlow<Set<String>> = _unavailableIngredients.asStateFlow()
+
+    private val _feedbackList = MutableStateFlow<List<StudentFeedback>>(emptyList())
+    val feedbackList: StateFlow<List<StudentFeedback>> = _feedbackList.asStateFlow()
 
     private val _newOrderEvents = MutableSharedFlow<RestaurantOrder>(extraBufferCapacity = 64)
     val newOrderEvents: SharedFlow<RestaurantOrder> = _newOrderEvents.asSharedFlow()
@@ -91,6 +98,8 @@ class OrderRepository private constructor() {
                     firestoreRepo?.seedMenuCatalogIfEmpty()
                     listenToFirestoreOrders()
                     listenToFirestoreAvailability()
+                    listenToFirestoreIngredientAvailability()
+                    listenToFirestoreFeedback()
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to initialize Firestore", e)
@@ -134,6 +143,36 @@ class OrderRepository private constructor() {
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Error in Firestore availability observation", e)
+            }
+        }
+    }
+
+    private fun listenToFirestoreIngredientAvailability() {
+        val repo = firestoreRepo ?: return
+        scope.launch {
+            try {
+                repo.observeUnavailableIngredientsRealtime(_syncChannel.value).collect { ingredients ->
+                    _unavailableIngredients.value = ingredients
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Error in Firestore ingredient availability observation", e)
+            }
+        }
+    }
+
+    private fun listenToFirestoreFeedback() {
+        val repo = firestoreRepo ?: return
+        scope.launch {
+            try {
+                repo.observeFeedbackRealtime(_syncChannel.value).collect { remoteFeedback ->
+                    if (remoteFeedback.isNotEmpty()) {
+                        val currentMap = _feedbackList.value.associateBy { it.id }.toMutableMap()
+                        remoteFeedback.forEach { fb -> currentMap[fb.id] = fb }
+                        _feedbackList.value = currentMap.values.sortedByDescending { it.createdAt }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Error in Firestore feedback observation", e)
             }
         }
     }
@@ -329,6 +368,35 @@ class OrderRepository private constructor() {
         }
     }
 
+    fun toggleIngredientAvailability(ingredient: String) {
+        val current = _unavailableIngredients.value
+        val updated = if (current.contains(ingredient)) current - ingredient else current + ingredient
+        _unavailableIngredients.value = updated
+        firestoreRepo?.let { repo ->
+            scope.launch {
+                repo.syncUnavailableIngredients(_syncChannel.value, updated)
+            }
+        }
+    }
+
+    fun submitFeedback(studentName: String, rating: Int, comment: String): StudentFeedback {
+        val feedback = StudentFeedback(
+            studentName = studentName.ifBlank { "VIT Student" },
+            rating = rating.coerceIn(1, 5),
+            comment = comment.trim(),
+            createdAt = System.currentTimeMillis()
+        )
+        val updated = _feedbackList.value.toMutableList()
+        updated.add(0, feedback)
+        _feedbackList.value = updated
+        firestoreRepo?.let { repo ->
+            scope.launch {
+                repo.saveFeedback(feedback, _syncChannel.value)
+            }
+        }
+        return feedback
+    }
+
     fun proposeCustomPrice(orderId: String, newPrice: Double, note: String) {
         _orders.value = _orders.value.map { order ->
             if (order.orderId == orderId) {
@@ -383,6 +451,9 @@ class OrderRepository private constructor() {
     fun setSyncChannel(channel: String) {
         _syncChannel.value = channel
         listenToFirestoreOrders()
+        listenToFirestoreAvailability()
+        listenToFirestoreIngredientAvailability()
+        listenToFirestoreFeedback()
     }
 
     fun toggleCloudSync() {
