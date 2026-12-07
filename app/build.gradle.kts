@@ -9,7 +9,7 @@ plugins {
 }
 
 base {
-  archivesName.set("vit-canteen-remix")
+  archivesName.set("vit-pune-canteen")
 }
 
 android {
